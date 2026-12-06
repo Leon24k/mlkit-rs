@@ -3,12 +3,14 @@
 
 pub mod cv;
 pub mod distributions;
+pub mod inspection;
 pub mod metrics;
 pub mod search;
 pub mod split;
 
 pub use cv::{CrossValidateResult, CvSummary, cross_val_score, cross_validate};
 pub use distributions::{Choice, Distribution, IntUniform, LogUniform, Uniform};
+pub use inspection::{PermutationImportance, RFECV, RfecvResult, permutation_importance};
 pub use metrics::{
     ClassificationMetric, RegressionMetric, accuracy, confusion_matrix, f1_binary, f1_macro,
     f1_weighted, log_loss, mae, mape, mse, precision_binary, r2_score, recall_binary, rmse,

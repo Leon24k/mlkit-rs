@@ -4,6 +4,22 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.5.0] - 2026-12-06
+
+### Added
+- `FeatureImportances` trait in `mlkit-core` (`importance_scores()`), implemented by
+  every tree, forest, and boosting model (impurity / gain) and by `RidgeRegression`
+  and `LogisticRegression` (absolute coefficients).
+- `RFE` / `FittedRFE` recursive feature elimination (`step`, `ranking()`,
+  `selected_indices()`); the fitted selector transforms and also predicts with the
+  estimator refitted on the surviving features.
+- `RFECV`: elimination path evaluated per fold in parallel, best feature count
+  chosen by mean CV score (ties prefer fewer features), then `RFE` refitted.
+- `permutation_importance`: model-agnostic, parallel over features, seeded.
+
+### Changed
+- `mlkit-model-selection` now depends on `mlkit-preprocessing` (for `RFE`).
+
 ## [0.4.0] - 2026-12-06
 
 ### Added
@@ -60,6 +76,7 @@ All notable changes to this project are documented here. The format follows
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[0.5.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.1.0...v0.2.0

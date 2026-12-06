@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use mlkit_core::{Fit, MlError, Predict, PredictOne, PredictProba, Result};
+use mlkit_core::{FeatureImportances, Fit, MlError, Predict, PredictOne, PredictProba, Result};
 use ndarray::{Array1, Array2};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -912,6 +912,18 @@ fn partition_indices(indices: &mut [usize], pred: impl Fn(usize) -> bool) -> usi
         }
     }
     i
+}
+
+impl FeatureImportances for FittedDecisionTreeRegressor {
+    fn importance_scores(&self) -> Vec<f64> {
+        self.feature_importances().to_vec()
+    }
+}
+
+impl FeatureImportances for FittedDecisionTreeClassifier {
+    fn importance_scores(&self) -> Vec<f64> {
+        self.feature_importances().to_vec()
+    }
 }
 
 #[cfg(test)]

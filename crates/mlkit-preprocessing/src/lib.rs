@@ -10,7 +10,8 @@ pub use encoder::{
     FittedOneHotEncoder, FittedOrdinalEncoder, HandleUnknown, OneHotEncoder, OrdinalEncoder,
 };
 pub use feature_selection::{
-    FittedSelectKBest, FittedVarianceThreshold, ScoreFunc, SelectKBest, VarianceThreshold,
+    FittedRFE, FittedSelectKBest, FittedVarianceThreshold, RFE, ScoreFunc, SelectKBest,
+    VarianceThreshold,
 };
 pub use function::{ElementwiseOp, FittedFunctionTransformer, FunctionTransformer};
 pub use imputer::{

@@ -1,8 +1,12 @@
-//! Feature selection transformers: [`VarianceThreshold`] and [`SelectKBest`].
+//! Feature selection transformers: [`VarianceThreshold`], [`SelectKBest`], and
+//! recursive feature elimination ([`RFE`]).
 
 use std::collections::BTreeMap;
 
-use mlkit_core::{Fit, MlError, Result, Transform, TransformOne};
+use mlkit_core::{
+    FeatureImportances, Fit, MlError, Predict, PredictOne, PredictProba, Result, Transform,
+    TransformOne,
+};
 use ndarray::{Array1, Array2};
 use serde::{Deserialize, Serialize};
 
@@ -338,6 +342,161 @@ impl TransformOne<[f64]> for FittedSelectKBest {
     }
 }
 
+// ---------------------------------------------------------------------------
+// Recursive Feature Elimination
+// ---------------------------------------------------------------------------
+
+/// Recursive feature elimination (`sklearn.feature_selection.RFE`).
+///
+/// Repeatedly fits `estimator`, drops the `step` features with the lowest
+/// [`FeatureImportances::importance_scores`], and stops at `n_features_to_select`.
+/// The fitted selector both transforms (column subset) and predicts (with the
+/// estimator refitted on the surviving features).
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct RFE<E> {
+    estimator: E,
+    n_features_to_select: usize,
+    step: usize,
+}
+
+impl<E> RFE<E> {
+    /// Keep `n_features_to_select` features, removing one per round.
+    pub fn new(estimator: E, n_features_to_select: usize) -> Self {
+        Self {
+            estimator,
+            n_features_to_select,
+            step: 1,
+        }
+    }
+
+    /// Features removed per elimination round (default `1`).
+    pub fn step(mut self, step: usize) -> Self {
+        self.step = step;
+        self
+    }
+}
+
+/// Fitted state of [`RFE`].
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize)]
+pub struct FittedRFE<F> {
+    n_input_features: usize,
+    selected_indices: Vec<usize>,
+    ranking: Vec<usize>,
+    estimator: F,
+}
+
+impl<F> FittedRFE<F> {
+    /// Indices of the retained feature columns (ascending).
+    pub fn selected_indices(&self) -> &[usize] {
+        &self.selected_indices
+    }
+
+    /// `sklearn`-style ranking per input feature: `1` = selected, larger = eliminated earlier.
+    pub fn ranking(&self) -> &[usize] {
+        &self.ranking
+    }
+
+    /// Estimator refitted on the selected features.
+    pub fn estimator(&self) -> &F {
+        &self.estimator
+    }
+}
+
+impl<E, Y> Fit<Array2<f64>, Y> for RFE<E>
+where
+    Y: ?Sized,
+    E: Fit<Array2<f64>, Y>,
+    E::Fitted: FeatureImportances,
+{
+    type Fitted = FittedRFE<E::Fitted>;
+
+    fn fit(&self, x: &Array2<f64>, y: &Y) -> Result<Self::Fitted> {
+        let n = x.ncols();
+        if self.n_features_to_select == 0 || self.n_features_to_select > n {
+            return Err(MlError::invalid_param(
+                "n_features_to_select",
+                format!("must be in [1, {n}]"),
+            ));
+        }
+        if self.step == 0 {
+            return Err(MlError::invalid_param("step", "must be >= 1"));
+        }
+        let mut remaining: Vec<usize> = (0..n).collect();
+        let mut ranking = vec![1usize; n];
+        let mut eliminated_rounds: Vec<Vec<usize>> = Vec::new();
+        let mut fitted = self.estimator.fit(&select_columns(x, &remaining), y)?;
+        while remaining.len() > self.n_features_to_select {
+            let scores = fitted.importance_scores();
+            if scores.len() != remaining.len() {
+                return Err(MlError::ShapeMismatch(format!(
+                    "estimator reported {} importances for {} features",
+                    scores.len(),
+                    remaining.len()
+                )));
+            }
+            let n_drop = self.step.min(remaining.len() - self.n_features_to_select);
+            let mut order: Vec<usize> = (0..remaining.len()).collect();
+            order.sort_by(|&a, &b| scores[a].total_cmp(&scores[b]).then(b.cmp(&a)));
+            let mut drop: Vec<usize> = order[..n_drop].iter().map(|&k| remaining[k]).collect();
+            drop.sort_unstable();
+            remaining.retain(|f| drop.binary_search(f).is_err());
+            eliminated_rounds.push(drop);
+            fitted = self.estimator.fit(&select_columns(x, &remaining), y)?;
+        }
+        for (round, features) in eliminated_rounds.iter().rev().enumerate() {
+            for &f in features {
+                ranking[f] = round + 2;
+            }
+        }
+        Ok(FittedRFE {
+            n_input_features: n,
+            selected_indices: remaining,
+            ranking,
+            estimator: fitted,
+        })
+    }
+}
+
+impl<F> Transform<Array2<f64>> for FittedRFE<F> {
+    type Output = Array2<f64>;
+
+    fn transform(&self, x: &Array2<f64>) -> Result<Self::Output> {
+        validate_ncols(x.ncols(), self.n_input_features, "RFE")?;
+        Ok(select_columns(x, &self.selected_indices))
+    }
+}
+
+impl<F> TransformOne<[f64]> for FittedRFE<F> {
+    type Output = Vec<f64>;
+
+    fn transform_one(&self, row: &[f64]) -> Result<Self::Output> {
+        validate_ncols(row.len(), self.n_input_features, "RFE")?;
+        Ok(self.selected_indices.iter().map(|&i| row[i]).collect())
+    }
+}
+
+impl<F: Predict<Array2<f64>>> Predict<Array2<f64>> for FittedRFE<F> {
+    type Output = F::Output;
+
+    fn predict(&self, x: &Array2<f64>) -> Result<Self::Output> {
+        self.estimator.predict(&self.transform(x)?)
+    }
+}
+
+impl<F: PredictProba<Array2<f64>>> PredictProba<Array2<f64>> for FittedRFE<F> {
+    fn predict_proba(&self, x: &Array2<f64>) -> Result<Array2<f64>> {
+        self.estimator.predict_proba(&self.transform(x)?)
+    }
+}
+
+impl<F: PredictOne<[f64]>> PredictOne<[f64]> for FittedRFE<F> {
+    type Output = F::Output;
+
+    fn predict_one(&self, row: &[f64]) -> Result<Self::Output> {
+        self.estimator.predict_one(&self.transform_one(row)?)
+    }
+}
+
 fn top_k_indices(scores: &[f64], k: usize) -> Vec<usize> {
     let mut ranked: Vec<(usize, f64)> = scores.iter().copied().enumerate().collect();
     ranked.sort_by(|a, b| b.1.total_cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
@@ -363,6 +522,35 @@ mod tests {
     use super::*;
     use mlkit_core::FitTransform;
     use ndarray::array;
+
+    /// Mock estimator: importance of each column = its first-row value.
+    struct FirstRow;
+    struct FittedFirstRow(Vec<f64>);
+    impl Fit<Array2<f64>> for FirstRow {
+        type Fitted = FittedFirstRow;
+        fn fit(&self, x: &Array2<f64>, _y: &()) -> Result<FittedFirstRow> {
+            Ok(FittedFirstRow(x.row(0).to_vec()))
+        }
+    }
+    impl FeatureImportances for FittedFirstRow {
+        fn importance_scores(&self) -> Vec<f64> {
+            self.0.clone()
+        }
+    }
+
+    #[test]
+    fn rfe_ranks_by_elimination_round() {
+        let x = array![[5.0, 1.0, 4.0, 2.0, 3.0], [0.0, 0.0, 0.0, 0.0, 0.0]];
+        let fitted = RFE::new(FirstRow, 2).step(2).fit(&x, &()).unwrap();
+        assert_eq!(fitted.selected_indices(), &[0, 2]);
+        // Round 1 drops columns 1 and 3 (scores 1, 2); round 2 drops column 4.
+        assert_eq!(fitted.ranking(), &[1, 3, 1, 3, 2]);
+        assert_eq!(
+            fitted.transform_one(&[9.0, 8.0, 7.0, 6.0, 5.0]).unwrap(),
+            vec![9.0, 7.0]
+        );
+        assert!(RFE::new(FirstRow, 2).step(0).fit(&x, &()).is_err());
+    }
 
     #[test]
     fn variance_threshold_drops_constant_column() {

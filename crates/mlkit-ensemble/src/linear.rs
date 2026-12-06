@@ -5,7 +5,7 @@ use std::collections::BTreeSet;
 
 use faer::linalg::solvers::{Solve, SolveLstsq};
 use faer::{Mat, Side};
-use mlkit_core::{Fit, MlError, Predict, PredictOne, PredictProba, Result};
+use mlkit_core::{FeatureImportances, Fit, MlError, Predict, PredictOne, PredictProba, Result};
 use ndarray::{Array1, Array2};
 use serde::{Deserialize, Serialize};
 
@@ -559,6 +559,22 @@ pub(crate) fn sigmoid(z: f64) -> f64 {
     } else {
         let ez = z.exp();
         ez / (1.0 + ez)
+    }
+}
+
+impl FeatureImportances for FittedRidgeRegression {
+    fn importance_scores(&self) -> Vec<f64> {
+        self.weights.iter().map(|w| w.abs()).collect()
+    }
+}
+
+impl FeatureImportances for FittedLogisticRegression {
+    /// Sum of absolute coefficients across classes.
+    fn importance_scores(&self) -> Vec<f64> {
+        let n = self.coef().first().map_or(0, Vec::len);
+        (0..n)
+            .map(|j| self.coef().iter().map(|c| c[j].abs()).sum())
+            .collect()
     }
 }
 

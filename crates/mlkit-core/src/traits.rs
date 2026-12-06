@@ -92,6 +92,16 @@ pub trait PredictOne<R: ?Sized> {
     fn predict_one(&self, row: &R) -> Result<Self::Output>;
 }
 
+/// Fitted estimators exposing one importance score per input feature.
+///
+/// Used by recursive feature elimination (`RFE`, `RFECV`): features with the lowest
+/// scores are pruned first. Tree ensembles report impurity / gain importances;
+/// linear models report absolute coefficients.
+pub trait FeatureImportances {
+    /// Non-negative importance per input feature (higher means more important).
+    fn importance_scores(&self) -> Vec<f64>;
+}
+
 /// Abstracts any row-indexable feature container (`Array2<f64>`, [`crate::Table`], etc.)
 /// so cross-validation splitters and hyperparameter search work seamlessly on both
 /// dense matrices and mixed-type tabular data without data leakage.

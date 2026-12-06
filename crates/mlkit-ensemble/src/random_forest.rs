@@ -2,7 +2,7 @@
 
 use std::collections::BTreeSet;
 
-use mlkit_core::{Fit, MlError, Predict, PredictOne, PredictProba, Result};
+use mlkit_core::{FeatureImportances, Fit, MlError, Predict, PredictOne, PredictProba, Result};
 use ndarray::{Array1, Array2};
 use rand::{Rng, SeedableRng};
 use rand_chacha::ChaCha8Rng;
@@ -487,4 +487,16 @@ fn bootstrap_indices(n_samples: usize, seed: u64) -> Vec<usize> {
     (0..n_samples)
         .map(|_| (rng.next_u64() as usize) % n_samples)
         .collect()
+}
+
+impl FeatureImportances for FittedRandomForestRegressor {
+    fn importance_scores(&self) -> Vec<f64> {
+        self.feature_importances().to_vec()
+    }
+}
+
+impl FeatureImportances for FittedRandomForestClassifier {
+    fn importance_scores(&self) -> Vec<f64> {
+        self.feature_importances().to_vec()
+    }
 }

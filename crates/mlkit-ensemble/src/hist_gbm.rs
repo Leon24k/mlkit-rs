@@ -14,7 +14,7 @@
 use std::collections::BTreeSet;
 use std::ops::Index;
 
-use mlkit_core::{Fit, MlError, Predict, PredictOne, PredictProba, Result};
+use mlkit_core::{FeatureImportances, Fit, MlError, Predict, PredictOne, PredictProba, Result};
 use ndarray::{Array1, Array2, ArrayView1};
 use rand::SeedableRng;
 use rand_chacha::ChaCha8Rng;
@@ -1042,6 +1042,18 @@ impl PredictOne<[f64]> for FittedHistGradientBoostingClassifier {
     fn predict_one(&self, row: &[f64]) -> Result<usize> {
         self.model.check(row.len())?;
         Ok(self.argmax(&self.proba(&self.model.raw_row(row))))
+    }
+}
+
+impl FeatureImportances for FittedHistGradientBoostingRegressor {
+    fn importance_scores(&self) -> Vec<f64> {
+        self.feature_importances().to_vec()
+    }
+}
+
+impl FeatureImportances for FittedHistGradientBoostingClassifier {
+    fn importance_scores(&self) -> Vec<f64> {
+        self.feature_importances().to_vec()
     }
 }
 

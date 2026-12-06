@@ -32,9 +32,9 @@ pub use mlkit_adapters as adapters;
 /// Convenient re-exports of the most commonly used traits, types, and algorithms.
 pub mod prelude {
     pub use mlkit_core::{
-        Artifact, CellValue, Column, DataType, Field, Fit, FitTransform, MlError, Predict,
-        PredictOne, PredictProba, Result, Row, SampleSet, Schema, Table, TargetSet, Transform,
-        TransformOne,
+        Artifact, CellValue, Column, DataType, FeatureImportances, Field, Fit, FitTransform,
+        MlError, Predict, PredictOne, PredictProba, Result, Row, SampleSet, Schema, Table,
+        TargetSet, Transform, TransformOne,
     };
     pub use mlkit_ensemble::{
         ClassificationCriterion, DecisionTreeClassifier, DecisionTreeRegressor,
@@ -49,10 +49,11 @@ pub mod prelude {
     };
     pub use mlkit_model_selection::{
         Choice, ClassificationMetric, CvSummary, Distribution, GridSearchCV, GroupKFold,
-        IntUniform, KFold, LogUniform, ParamSpace, RandomizedSearchCV, RegressionMetric,
-        SearchResult, SearchRng, Split, StratifiedKFold, TimeSeriesSplit, TrainTestSplit, Uniform,
-        accuracy, cartesian2, cartesian3, confusion_matrix, cross_val_score, cross_validate,
-        f1_binary, f1_macro, f1_weighted, log_loss, mae, mape, mse, precision_binary, r2_score,
+        IntUniform, KFold, LogUniform, ParamSpace, PermutationImportance, RFECV,
+        RandomizedSearchCV, RegressionMetric, RfecvResult, SearchResult, SearchRng, Split,
+        StratifiedKFold, TimeSeriesSplit, TrainTestSplit, Uniform, accuracy, cartesian2,
+        cartesian3, confusion_matrix, cross_val_score, cross_validate, f1_binary, f1_macro,
+        f1_weighted, log_loss, mae, mape, mse, permutation_importance, precision_binary, r2_score,
         recall_binary, rmse, roc_auc_score, train_test_split, train_test_split_stratified,
     };
     pub use mlkit_pipeline::{
@@ -60,9 +61,10 @@ pub mod prelude {
         FittedPipeline, NumericPipeline, NumericStep, Pipeline, Remainder,
     };
     pub use mlkit_preprocessing::{
-        CategoricalImputeStrategy, CategoricalImputer, ElementwiseOp, FunctionTransformer,
-        HandleUnknown, ImputeStrategy, MinMaxScaler, OneHotEncoder, OrdinalEncoder, RobustScaler,
-        ScoreFunc, SelectKBest, SimpleImputer, StandardScaler, VarianceThreshold,
+        CategoricalImputeStrategy, CategoricalImputer, ElementwiseOp, FittedRFE,
+        FunctionTransformer, HandleUnknown, ImputeStrategy, MinMaxScaler, OneHotEncoder,
+        OrdinalEncoder, RFE, RobustScaler, ScoreFunc, SelectKBest, SimpleImputer, StandardScaler,
+        VarianceThreshold,
     };
 
     #[cfg(feature = "linfa")]
