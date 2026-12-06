@@ -3,6 +3,7 @@ resolver = "2"
 members = [
     "crates/mlkit-core",
     "crates/mlkit-preprocessing",
+    "crates/mlkit-pipeline",
 ]
 
 [workspace.package]

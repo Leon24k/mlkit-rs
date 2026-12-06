@@ -1,0 +1,20 @@
+[package]
+name = "mlkit-pipeline"
+description = "Composable static and dynamic ML pipelines and mixed-type ColumnTransformer for mlkit-rs"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[dependencies]
+mlkit-core.workspace = true
+mlkit-preprocessing.workspace = true
+ndarray.workspace = true
+serde.workspace = true
+
+[dev-dependencies]
+serde_json.workspace = true
+
+[lints]
+workspace = true
