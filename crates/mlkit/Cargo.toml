@@ -12,6 +12,9 @@ categories.workspace = true
 [features]
 default = []
 linfa = ["dep:mlkit-adapters", "mlkit-adapters/linfa"]
+arrow = ["dep:mlkit-adapters", "mlkit-adapters/arrow"]
+polars = ["dep:mlkit-adapters", "mlkit-adapters/polars"]
+perpetual = ["dep:mlkit-adapters", "mlkit-adapters/perpetual"]
 
 [dependencies]
 mlkit-core.workspace = true
@@ -27,6 +30,9 @@ linfa-trees.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
 serde_json.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
 
 [lints]
 workspace = true

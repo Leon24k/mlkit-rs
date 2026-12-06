@@ -10,17 +10,28 @@ repository.workspace = true
 [features]
 default = ["linfa"]
 linfa = ["dep:linfa"]
+arrow = ["dep:arrow-array", "dep:arrow-schema"]
+polars = ["dep:polars"]
+perpetual = ["dep:perpetual", "dep:serde"]
 
 [dependencies]
 mlkit-core.workspace = true
 ndarray.workspace = true
 linfa = { workspace = true, optional = true }
+arrow-array = { version = "60", optional = true }
+arrow-schema = { version = "60", optional = true }
+polars = { version = "0.55", optional = true, default-features = false }
+perpetual = { version = "=3.0.0-rc.2", optional = true }
+serde = { workspace = true, optional = true }
 
 [dev-dependencies]
 linfa-trees.workspace = true
 mlkit-model-selection.workspace = true
 mlkit-pipeline.workspace = true
 mlkit-preprocessing.workspace = true
+
+[package.metadata.docs.rs]
+all-features = true
 
 [lints]
 workspace = true

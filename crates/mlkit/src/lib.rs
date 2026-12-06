@@ -11,7 +11,8 @@
 //! - [`pipeline`] — Static fluent `Pipeline`, enum-backed `NumericPipeline`, mixed-type `ColumnTransformer`
 //! - [`model_selection`] — Splitters (`train_test_split`, `KFold`, `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`), metrics, `cross_val_score`, `GridSearchCV`, `RandomizedSearchCV`
 //! - [`ensemble`] — Pure-Rust `RidgeRegression`, `LogisticRegression`, CART trees, parallel `RandomForest`, native `GradientBoosting`
-//! - `adapters` (feature `linfa`) — Zero-copy bridge for `linfa 0.9` estimators
+//! - `adapters` (features `linfa`, `arrow`, `polars`, `perpetual`) — `linfa 0.9` estimators,
+//!   Arrow `RecordBatch` / Polars `DataFrame` ⇄ `Table`, and the `perpetual` GBM
 
 pub use mlkit_core as core;
 pub use mlkit_ensemble as ensemble;
@@ -20,7 +21,12 @@ pub use mlkit_pipeline as pipeline;
 pub use mlkit_preprocessing as preprocessing;
 pub use ndarray;
 
-#[cfg(feature = "linfa")]
+#[cfg(any(
+    feature = "linfa",
+    feature = "arrow",
+    feature = "polars",
+    feature = "perpetual"
+))]
 pub use mlkit_adapters as adapters;
 
 /// Convenient re-exports of the most commonly used traits, types, and algorithms.
@@ -59,4 +65,9 @@ pub mod prelude {
 
     #[cfg(feature = "linfa")]
     pub use mlkit_adapters::{FittedLinfaEstimator, LinfaEstimator};
+    #[cfg(feature = "perpetual")]
+    pub use mlkit_adapters::{
+        FittedPerpetualClassifier, FittedPerpetualRegressor, PerpetualClassifier,
+        PerpetualRegressor,
+    };
 }
