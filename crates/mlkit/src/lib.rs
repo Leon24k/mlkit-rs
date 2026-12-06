@@ -40,10 +40,12 @@ pub mod prelude {
         ClassificationCriterion, DecisionTreeClassifier, DecisionTreeRegressor,
         FittedDecisionTreeClassifier, FittedDecisionTreeRegressor,
         FittedGradientBoostingClassifier, FittedGradientBoostingRegressor,
+        FittedHistGradientBoostingClassifier, FittedHistGradientBoostingRegressor,
         FittedLogisticRegression, FittedRandomForestClassifier, FittedRandomForestRegressor,
         FittedRidgeRegression, GradientBoostingClassifier, GradientBoostingRegressor,
-        LogisticRegression, MaxFeatures, RandomForestClassifier, RandomForestRegressor,
-        RegressionLoss, RidgeRegression,
+        HistGradientBoostingClassifier, HistGradientBoostingRegressor, LogisticRegression,
+        MaxFeatures, RandomForestClassifier, RandomForestRegressor, RegressionLoss,
+        RidgeRegression,
     };
     pub use mlkit_model_selection::{
         Choice, ClassificationMetric, CvSummary, Distribution, GridSearchCV, GroupKFold,

@@ -12,7 +12,7 @@ members = [
 ]
 
 [workspace.package]
-version = "0.3.0"
+version = "0.4.0"
 edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
@@ -21,13 +21,13 @@ keywords = ["machine-learning", "tabular", "pipeline", "scikit-learn", "gradient
 categories = ["science", "algorithms"]
 
 [workspace.dependencies]
-mlkit-core = { path = "crates/mlkit-core", version = "0.3.0" }
-mlkit-derive = { path = "crates/mlkit-derive", version = "0.3.0" }
-mlkit-preprocessing = { path = "crates/mlkit-preprocessing", version = "0.3.0" }
-mlkit-pipeline = { path = "crates/mlkit-pipeline", version = "0.3.0" }
-mlkit-model-selection = { path = "crates/mlkit-model-selection", version = "0.3.0" }
-mlkit-ensemble = { path = "crates/mlkit-ensemble", version = "0.3.0" }
-mlkit-adapters = { path = "crates/mlkit-adapters", version = "0.3.0", default-features = false }
+mlkit-core = { path = "crates/mlkit-core", version = "0.4.0" }
+mlkit-derive = { path = "crates/mlkit-derive", version = "0.4.0" }
+mlkit-preprocessing = { path = "crates/mlkit-preprocessing", version = "0.4.0" }
+mlkit-pipeline = { path = "crates/mlkit-pipeline", version = "0.4.0" }
+mlkit-model-selection = { path = "crates/mlkit-model-selection", version = "0.4.0" }
+mlkit-ensemble = { path = "crates/mlkit-ensemble", version = "0.4.0" }
+mlkit-adapters = { path = "crates/mlkit-adapters", version = "0.4.0", default-features = false }
 
 ndarray = { version = "0.16", features = ["serde"] }
 faer = "0.24"

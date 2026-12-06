@@ -4,6 +4,21 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.4.0] - 2026-12-06
+
+### Added
+- `HistGradientBoostingRegressor` / `HistGradientBoostingClassifier` (scikit-learn
+  `HistGradientBoosting*` / `LightGBM` style):
+  - quantile binning into `u8` codes (`max_bins` up to 255),
+  - leaf-wise best-first growth bounded by `max_leaf_nodes` (+ optional `max_depth`),
+  - histogram subtraction trick,
+  - native missing-value routing (`NaN` bin, learned direction per split),
+  - Newton leaf values with `l1_regularization` and `l2_regularization`,
+  - rayon-parallel histogram building, split search, and batch prediction,
+  - `SquaredError` / `Huber` regression, binary log-loss and multiclass softmax,
+  - early stopping, gain-based feature importances, `predict_one`, serde.
+  About 11x faster than the exact `GradientBoostingRegressor` on 50k x 10 data at equal fit.
+
 ## [0.3.0] - 2026-12-06
 
 ### Added
@@ -45,6 +60,7 @@ All notable changes to this project are documented here. The format follows
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[0.4.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.2.0...v0.3.0
 [0.2.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.1.0...v0.2.0
 [0.1.0]: https://github.com/Leon24k/mlkit-rs/releases/tag/v0.1.0

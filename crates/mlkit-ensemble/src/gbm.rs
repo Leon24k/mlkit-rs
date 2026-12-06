@@ -778,7 +778,7 @@ fn update_multiclass_newton_leaves(
     }
 }
 
-fn softmax(raw: &[f64]) -> Vec<f64> {
+pub(crate) fn softmax(raw: &[f64]) -> Vec<f64> {
     let max_v = raw.iter().copied().fold(f64::NEG_INFINITY, f64::max);
     let exps: Vec<f64> = raw.iter().map(|&v| (v - max_v).exp()).collect();
     let sum: f64 = exps.iter().sum();
@@ -818,7 +818,7 @@ fn validate_gbm_params(
     Ok(())
 }
 
-fn split_train_val(
+pub(crate) fn split_train_val(
     n_samples: usize,
     val_frac: f64,
     rng: &mut ChaCha8Rng,
