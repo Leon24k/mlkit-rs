@@ -5,6 +5,7 @@ members = [
     "crates/mlkit-preprocessing",
     "crates/mlkit-pipeline",
     "crates/mlkit-model-selection",
+    "crates/mlkit-ensemble",
 ]
 
 [workspace.package]
