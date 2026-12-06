@@ -369,7 +369,7 @@ fn build_reg_node(
             if gain > best_gain + 1e-12 {
                 best_gain = gain;
                 best_feature = feat;
-                best_threshold = 0.5 * (xv + next_x);
+                best_threshold = f64::midpoint(xv, next_x);
             }
         }
     }
@@ -808,7 +808,7 @@ fn build_cls_node(
                 found_split = true;
                 best_gain = gain.max(0.0);
                 best_feature = feat;
-                best_threshold = 0.5 * (xv + next_x);
+                best_threshold = f64::midpoint(xv, next_x);
             }
         }
     }

@@ -515,9 +515,8 @@ impl TransformOne<[f64]> for FittedRobustScaler {
 }
 
 pub(crate) fn percentile_sorted(sorted: &[f64], q: f64) -> f64 {
-    debug_assert!(!sorted.is_empty());
-    if sorted.len() == 1 {
-        return sorted[0];
+    if sorted.len() <= 1 {
+        return sorted.first().copied().unwrap_or(0.0);
     }
     let pos = q * (sorted.len() - 1) as f64;
     let lo = pos.floor() as usize;
