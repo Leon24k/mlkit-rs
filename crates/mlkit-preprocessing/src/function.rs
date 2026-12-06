@@ -1,0 +1,127 @@
+//! Stateless, serializable element-wise numeric transformations ([`FunctionTransformer`]).
+
+use mlkit_core::{Fit, MlError, Result, Transform, TransformOne};
+use ndarray::Array2;
+use serde::{Deserialize, Serialize};
+
+/// Built-in element-wise numeric operations that serialize cleanly via `serde`.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub enum ElementwiseOp {
+    /// Natural logarithm of `1 + x` (`(1 + x).ln()`). Requires `x > -1.0`.
+    Log1p,
+    /// Signed log transform: `x.signum() * (1.0 + x.abs()).ln()`. Safe for negative numbers.
+    SignedLog1p,
+    /// Square root of non-negative values (`x.max(0.0).sqrt()`).
+    Sqrt,
+    /// Absolute value (`x.abs()`).
+    Abs,
+    /// Clamp every value into `[min, max]`.
+    Clip {
+        /// Lower clamp bound.
+        min: f64,
+        /// Upper clamp bound.
+        max: f64,
+    },
+}
+
+impl ElementwiseOp {
+    #[inline]
+    fn apply(self, v: f64) -> Result<f64> {
+        match self {
+            Self::Log1p => {
+                if v <= -1.0 {
+                    return Err(MlError::InvalidData(format!(
+                        "Log1p requires value > -1.0, got {v}"
+                    )));
+                }
+                Ok(v.ln_1p())
+            }
+            Self::SignedLog1p => Ok(v.signum() * v.abs().ln_1p()),
+            Self::Sqrt => {
+                if v < 0.0 {
+                    return Err(MlError::InvalidData(format!(
+                        "Sqrt requires non-negative value, got {v}"
+                    )));
+                }
+                Ok(v.sqrt())
+            }
+            Self::Abs => Ok(v.abs()),
+            Self::Clip { min, max } => Ok(v.clamp(min, max)),
+        }
+    }
+}
+
+/// Stateless element-wise transformer that participates cleanly in `Pipeline` and `serde`.
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct FunctionTransformer {
+    op: ElementwiseOp,
+}
+
+impl FunctionTransformer {
+    /// Create a [`FunctionTransformer`] applying `op` to every entry.
+    pub fn new(op: ElementwiseOp) -> Self {
+        Self { op }
+    }
+}
+
+/// Fitted state of [`FunctionTransformer`] (validates feature count on transform).
+#[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+pub struct FittedFunctionTransformer {
+    n_features: usize,
+    op: ElementwiseOp,
+}
+
+impl Fit<Array2<f64>> for FunctionTransformer {
+    type Fitted = FittedFunctionTransformer;
+
+    fn fit(&self, x: &Array2<f64>, _y: &()) -> Result<Self::Fitted> {
+        if x.nrows() == 0 || x.ncols() == 0 {
+            return Err(MlError::EmptyInput(
+                "FunctionTransformer requires non-empty input matrix".to_owned(),
+            ));
+        }
+        if let ElementwiseOp::Clip { min, max } = self.op
+            && min > max
+        {
+            return Err(MlError::invalid_param("clip", "min must be <= max"));
+        }
+        Ok(FittedFunctionTransformer {
+            n_features: x.ncols(),
+            op: self.op,
+        })
+    }
+}
+
+impl Transform<Array2<f64>> for FittedFunctionTransformer {
+    type Output = Array2<f64>;
+
+    fn transform(&self, x: &Array2<f64>) -> Result<Self::Output> {
+        if x.ncols() != self.n_features {
+            return Err(MlError::ShapeMismatch(format!(
+                "FunctionTransformer expected {} features, got {}",
+                self.n_features,
+                x.ncols()
+            )));
+        }
+        let mut out = x.clone();
+        for v in &mut out {
+            *v = self.op.apply(*v)?;
+        }
+        Ok(out)
+    }
+}
+
+impl TransformOne<[f64]> for FittedFunctionTransformer {
+    type Output = Vec<f64>;
+
+    fn transform_one(&self, row: &[f64]) -> Result<Self::Output> {
+        if row.len() != self.n_features {
+            return Err(MlError::ShapeMismatch(format!(
+                "FunctionTransformer expected {} features, got {}",
+                self.n_features,
+                row.len()
+            )));
+        }
+        row.iter().map(|&v| self.op.apply(v)).collect()
+    }
+}
