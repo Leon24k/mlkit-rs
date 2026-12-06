@@ -6,6 +6,8 @@ members = [
     "crates/mlkit-pipeline",
     "crates/mlkit-model-selection",
     "crates/mlkit-ensemble",
+    "crates/mlkit-adapters",
+    "crates/mlkit",
 ]
 
 [workspace.package]

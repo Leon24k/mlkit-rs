@@ -1,0 +1,61 @@
+//! # `mlkit` — Pure-Rust Classical Machine Learning Toolkit
+//!
+//! `mlkit` brings scikit-learn's end-to-end tabular workflow to Rust with compile-time
+//! typestate safety, zero C/BLAS build dependencies, native pure-Rust Gradient Boosting,
+//! mixed-type [`pipeline::ColumnTransformer`], leak-free parallel [`model_selection::GridSearchCV`],
+//! versioned [`core::Artifact`] serialization, and sub-millisecond single-row inference (`predict_one`).
+//!
+//! ## Sub-modules
+//! - [`core`] — Traits (`Fit`, `Transform`, `Predict`, `PredictProba`, `PredictOne`), `Table`/`Row`/`Schema`, `Artifact`, `MlError`
+//! - [`preprocessing`] — Scalers, imputers, encoders, feature selectors, element-wise transforms
+//! - [`pipeline`] — Static fluent `Pipeline`, enum-backed `NumericPipeline`, mixed-type `ColumnTransformer`
+//! - [`model_selection`] — Splitters (`train_test_split`, `KFold`, `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`), metrics, `cross_val_score`, `GridSearchCV`, `RandomizedSearchCV`
+//! - [`ensemble`] — Pure-Rust `RidgeRegression`, `LogisticRegression`, CART trees, parallel `RandomForest`, native `GradientBoosting`
+//! - `adapters` (feature `linfa`) — Zero-copy bridge for `linfa 0.9` estimators
+
+pub use mlkit_core as core;
+pub use mlkit_ensemble as ensemble;
+pub use mlkit_model_selection as model_selection;
+pub use mlkit_pipeline as pipeline;
+pub use mlkit_preprocessing as preprocessing;
+pub use ndarray;
+
+#[cfg(feature = "linfa")]
+pub use mlkit_adapters as adapters;
+
+/// Convenient re-exports of the most commonly used traits, types, and algorithms.
+pub mod prelude {
+    pub use mlkit_core::{
+        Artifact, CellValue, Column, DataType, Field, Fit, FitTransform, MlError, Predict,
+        PredictOne, PredictProba, Result, Row, SampleSet, Schema, Table, TargetSet, Transform,
+        TransformOne,
+    };
+    pub use mlkit_ensemble::{
+        ClassificationCriterion, DecisionTreeClassifier, DecisionTreeRegressor,
+        FittedDecisionTreeClassifier, FittedDecisionTreeRegressor,
+        FittedGradientBoostingClassifier, FittedGradientBoostingRegressor,
+        FittedLogisticRegression, FittedRandomForestClassifier, FittedRandomForestRegressor,
+        FittedRidgeRegression, GradientBoostingClassifier, GradientBoostingRegressor,
+        LogisticRegression, MaxFeatures, RandomForestClassifier, RandomForestRegressor,
+        RegressionLoss, RidgeRegression,
+    };
+    pub use mlkit_model_selection::{
+        ClassificationMetric, CvSummary, GridSearchCV, GroupKFold, KFold, RandomizedSearchCV,
+        RegressionMetric, SearchResult, Split, StratifiedKFold, TimeSeriesSplit, TrainTestSplit,
+        accuracy, cartesian2, cartesian3, confusion_matrix, cross_val_score, cross_validate,
+        f1_binary, f1_macro, f1_weighted, log_loss, mae, mape, mse, precision_binary, r2_score,
+        recall_binary, rmse, roc_auc_score, train_test_split, train_test_split_stratified,
+    };
+    pub use mlkit_pipeline::{
+        ColumnTransformer, EstimatorPipeline, FittedColumnTransformer, FittedNumericPipeline,
+        FittedPipeline, NumericPipeline, NumericStep, Pipeline, Remainder,
+    };
+    pub use mlkit_preprocessing::{
+        CategoricalImputeStrategy, CategoricalImputer, ElementwiseOp, FunctionTransformer,
+        HandleUnknown, ImputeStrategy, MinMaxScaler, OneHotEncoder, OrdinalEncoder, RobustScaler,
+        ScoreFunc, SelectKBest, SimpleImputer, StandardScaler, VarianceThreshold,
+    };
+
+    #[cfg(feature = "linfa")]
+    pub use mlkit_adapters::{FittedLinfaEstimator, LinfaEstimator};
+}

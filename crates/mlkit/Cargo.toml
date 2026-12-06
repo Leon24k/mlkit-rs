@@ -1,0 +1,30 @@
+[package]
+name = "mlkit"
+description = "Pure-Rust classical machine learning toolkit: Pipelines, ColumnTransformer, Preprocessing, GridSearchCV, and Native Gradient Boosting"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+default = []
+linfa = ["dep:mlkit-adapters", "mlkit-adapters/linfa"]
+
+[dependencies]
+mlkit-core.workspace = true
+mlkit-preprocessing.workspace = true
+mlkit-pipeline.workspace = true
+mlkit-model-selection.workspace = true
+mlkit-ensemble.workspace = true
+mlkit-adapters = { workspace = true, optional = true }
+ndarray.workspace = true
+
+[dev-dependencies]
+linfa-trees.workspace = true
+rand.workspace = true
+rand_chacha.workspace = true
+serde_json.workspace = true
+
+[lints]
+workspace = true
