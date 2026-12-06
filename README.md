@@ -11,6 +11,7 @@
 - **Rich Preprocessing (`mlkit-preprocessing`)**: `StandardScaler`, `MinMaxScaler`, `RobustScaler`, `SimpleImputer`, `CategoricalImputer`, `OneHotEncoder`, `OrdinalEncoder`, `VarianceThreshold`, `SelectKBest`, `FunctionTransformer`.
 - **Native Pure-Rust Estimators (`mlkit-ensemble`)**: Zero C/BLAS build dependencies! `faer`-backed `RidgeRegression` and `LogisticRegression`, CART `DecisionTreeRegressor`/`Classifier`, Rayon-parallel `RandomForestRegressor`/`Classifier`, and native **`GradientBoostingRegressor`/`Classifier`** (SquaredError, Huber, Binary Log-Loss, Multiclass Softmax, Newton leaf updates, early stopping).
 - **Production Serving (`mlkit-core`)**: Single-record online inference (`predict_one(&Row)` / `predict_one(&[f64])`) with exact batch parity, schema validation, and versioned JSON/MessagePack `Artifact<T>` serialization.
+- **Typed Hyperparameter Spaces (`mlkit-derive`)**: `#[derive(ParamSpace)]` turns a plain struct into a cartesian `Grid` builder and a `Space` sampler (`Choice`, `Uniform`, `LogUniform`, `IntUniform`) for `GridSearchCV` / `RandomizedSearchCV`.
 - **Linfa Interop (`mlkit-adapters`)**: Optional zero-copy bridge (`features = ["linfa"]`) so `linfa 0.9` estimators run directly inside `mlkit`'s `Pipeline`, `ColumnTransformer`, and `GridSearchCV`.
 
 ---

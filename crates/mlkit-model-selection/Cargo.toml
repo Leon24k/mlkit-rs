@@ -7,7 +7,12 @@ rust-version.workspace = true
 license.workspace = true
 repository.workspace = true
 
+[features]
+default = ["derive"]
+derive = ["dep:mlkit-derive"]
+
 [dependencies]
+mlkit-derive = { workspace = true, optional = true }
 mlkit-core.workspace = true
 ndarray.workspace = true
 rand.workspace = true

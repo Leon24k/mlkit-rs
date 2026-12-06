@@ -1,10 +1,9 @@
-//! Native Pure-Rust Gradient Boosting + `RandomizedSearchCV` + ROC-AUC example.
+//! Native Pure-Rust Gradient Boosting + `RandomizedSearchCV` (with `#[derive(ParamSpace)]`) + ROC-AUC example.
 
 use mlkit::prelude::*;
 use ndarray::{Array1, Array2};
-use rand::Rng;
 
-#[derive(Debug, Clone)]
+#[derive(Debug, Clone, ParamSpace)]
 struct Params {
     n_estimators: usize,
     learning_rate: f64,
@@ -32,6 +31,12 @@ fn main() -> Result<()> {
         .seed(42)
         .split(&split.y_train)?;
 
+    let sampler = Params::space()
+        .n_estimators(IntUniform::new(30, 80))
+        .learning_rate(LogUniform::new(0.03, 0.3))
+        .max_depth(Choice::new([2, 3, 4]))
+        .build()?;
+
     let search = RandomizedSearchCV::new(
         |p: &Params| {
             GradientBoostingClassifier::new()
@@ -41,11 +46,7 @@ fn main() -> Result<()> {
                 .subsample(0.85)
                 .seed(42)
         },
-        |rng| Params {
-            n_estimators: [30, 50, 80][(rng.next_u64() as usize) % 3],
-            learning_rate: [0.05, 0.1, 0.2][(rng.next_u64() as usize) % 3],
-            max_depth: [2, 3, 4][(rng.next_u64() as usize) % 3],
-        },
+        sampler,
         6,
     )
     .seed(7)

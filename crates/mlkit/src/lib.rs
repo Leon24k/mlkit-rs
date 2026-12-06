@@ -40,8 +40,9 @@ pub mod prelude {
         RegressionLoss, RidgeRegression,
     };
     pub use mlkit_model_selection::{
-        ClassificationMetric, CvSummary, GridSearchCV, GroupKFold, KFold, RandomizedSearchCV,
-        RegressionMetric, SearchResult, Split, StratifiedKFold, TimeSeriesSplit, TrainTestSplit,
+        Choice, ClassificationMetric, CvSummary, Distribution, GridSearchCV, GroupKFold,
+        IntUniform, KFold, LogUniform, ParamSpace, RandomizedSearchCV, RegressionMetric,
+        SearchResult, SearchRng, Split, StratifiedKFold, TimeSeriesSplit, TrainTestSplit, Uniform,
         accuracy, cartesian2, cartesian3, confusion_matrix, cross_val_score, cross_validate,
         f1_binary, f1_macro, f1_weighted, log_loss, mae, mape, mse, precision_binary, r2_score,
         recall_binary, rmse, roc_auc_score, train_test_split, train_test_split_stratified,

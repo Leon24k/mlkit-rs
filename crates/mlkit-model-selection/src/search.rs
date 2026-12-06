@@ -290,3 +290,58 @@ where
         cv_results: rows,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use crate::{Choice, IntUniform, LogUniform, ParamSpace, SearchRng};
+    use rand::SeedableRng;
+
+    #[derive(Debug, Clone, PartialEq, ParamSpace)]
+    #[param_space(crate = "crate")]
+    struct P {
+        depth: usize,
+        lr: f64,
+        loss: &'static str,
+    }
+
+    #[test]
+    fn derived_grid_is_cartesian_and_space_samples() {
+        let grid = P::grid()
+            .depth([2, 3])
+            .lr([0.1, 0.2, 0.3])
+            .loss(["sq"])
+            .build()
+            .unwrap();
+        assert_eq!(grid.len(), 6);
+        assert_eq!(
+            grid[0],
+            P {
+                depth: 2,
+                lr: 0.1,
+                loss: "sq"
+            }
+        );
+        assert_eq!(
+            grid[5],
+            P {
+                depth: 3,
+                lr: 0.3,
+                loss: "sq"
+            }
+        );
+        assert!(P::grid().depth([1]).build().is_err());
+
+        let sampler = P::space()
+            .depth(IntUniform::new(1, 4))
+            .lr(LogUniform::new(1e-3, 1.0))
+            .loss(Choice::new(["sq", "huber"]))
+            .build()
+            .unwrap();
+        let mut rng = SearchRng::seed_from_u64(0);
+        for _ in 0..50 {
+            let p = sampler(&mut rng);
+            assert!((1..=4).contains(&p.depth) && (1e-3..1.0).contains(&p.lr));
+        }
+        assert!(P::space().depth(IntUniform::new(1, 2)).build().is_err());
+    }
+}
