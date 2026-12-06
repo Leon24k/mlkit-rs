@@ -110,6 +110,12 @@ cargo doc --workspace --all-features --no-deps
 
 ---
 
+## Performance
+
+On a 10 000 × 10 benchmark `mlkit-rs` beats scikit-learn 1.9 on most tasks (histogram GBM fit 1.9×, 5-fold CV 10×, single-row `predict_one` ≈270×); see [BENCHMARKS.md](BENCHMARKS.md) for the full table, methodology, and where scikit-learn still wins.
+
+---
+
 ## Design Principles
 
 1. **Compile-time Typestate Safety**: Unfitted configurations implement `Fit<&self>` and cannot call `.predict()`. Calling `.fit()` returns a distinct `Fitted*` type implementing `Predict` / `Transform` / `PredictOne`.

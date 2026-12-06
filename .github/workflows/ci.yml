@@ -33,5 +33,7 @@ jobs:
         run: |
           cargo run -p mlkit --example tabular_pipeline
           cargo run -p mlkit --example gbm_tuning
+      - name: Compile benchmarks
+        run: cargo bench -p mlkit --no-run
       - name: Documentation
         run: cargo doc --workspace --all-features --no-deps

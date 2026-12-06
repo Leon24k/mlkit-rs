@@ -26,10 +26,15 @@ mlkit-adapters = { workspace = true, optional = true }
 ndarray.workspace = true
 
 [dev-dependencies]
+criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 linfa-trees.workspace = true
 rand.workspace = true
 rand_chacha.workspace = true
 serde_json.workspace = true
+
+[[bench]]
+name = "toolkit"
+harness = false
 
 [package.metadata.docs.rs]
 all-features = true

@@ -219,3 +219,74 @@ fn linfa_estimator_inside_mixed_table_gridsearch() {
     let row = Row::new().with("age", 45.0).with("tier", "pro");
     assert_eq!(fitted.predict_one(&row).unwrap(), 1);
 }
+
+/// Same `SplitMix64` dataset as `benches/toolkit.rs` and `benchmarks/sklearn_bench.py`.
+fn splitmix_dataset() -> (Array2<f64>, Array1<f64>) {
+    let unit = |k: u64| {
+        let mut z = k.wrapping_add(0x9E37_79B9_7F4A_7C15);
+        z = (z ^ (z >> 30)).wrapping_mul(0xBF58_476D_1CE4_E5B9);
+        z = (z ^ (z >> 27)).wrapping_mul(0x94D0_49BB_1331_11EB);
+        z ^= z >> 31;
+        (z >> 11) as f64 / (1u64 << 53) as f64
+    };
+    let (n, d) = (10_000, 10);
+    let x = Array2::from_shape_fn((n, d), |(i, j)| unit((i * d + j) as u64));
+    let y = x
+        .rows()
+        .into_iter()
+        .map(|r| {
+            10.0 * (std::f64::consts::PI * r[0] * r[1]).sin()
+                + 20.0 * (r[2] - 0.5).powi(2)
+                + 10.0 * r[3]
+                + 5.0 * r[4]
+        })
+        .collect();
+    (x, y)
+}
+
+/// Reference values produced by scikit-learn 1.9 (`benchmarks/sklearn_bench.py` dataset).
+#[test]
+fn sklearn_parity_on_benchmark_dataset() {
+    let (x, y) = splitmix_dataset();
+    assert!(
+        (x[(0, 0)] - SK_X00).abs() < 1e-15,
+        "dataset generator drifted"
+    );
+    let cut = 8_000;
+    let (tr, te): (Vec<usize>, Vec<usize>) = ((0..cut).collect(), (cut..x.nrows()).collect());
+    let (x_tr, x_te) = (x.select_rows(&tr).unwrap(), x.select_rows(&te).unwrap());
+    let (y_tr, y_te) = (
+        y.select_indices(&tr).unwrap(),
+        y.select_indices(&te).unwrap(),
+    );
+
+    let ridge = RidgeRegression::new().fit(&x_tr, &y_tr).unwrap();
+    for (w, sk) in ridge.weights().iter().zip(SK_RIDGE_COEF) {
+        assert!((w - sk).abs() < 1e-9, "ridge coef {w} vs sklearn {sk}");
+    }
+    assert!((ridge.intercept() - SK_RIDGE_INTERCEPT).abs() < 1e-9);
+
+    let hist = HistGradientBoostingRegressor::new()
+        .max_iter(100)
+        .fit(&x_tr, &y_tr)
+        .unwrap();
+    let r2 = r2_score(&y_te, &hist.predict(&x_te).unwrap()).unwrap();
+    // sklearn HistGradientBoostingRegressor(max_iter=100, early_stopping=False): 0.9906
+    assert!(r2 > SK_HIST_R2 - 0.005, "hist r2 {r2}");
+}
+
+const SK_X00: f64 = 0.883_310_808_213_642_6;
+const SK_RIDGE_COEF: [f64; 10] = [
+    6.853_845_562_947_77,
+    6.696_797_309_330_269,
+    -0.020_634_878_113_525_545,
+    9.909_625_363_554_772,
+    5.006_105_973_241_711,
+    -0.132_604_683_219_788_27,
+    -0.078_837_066_697_177_27,
+    0.012_546_898_493_425_447,
+    0.120_646_415_665_514_3,
+    0.104_564_634_538_063_3,
+];
+const SK_RIDGE_INTERCEPT: f64 = 0.153_951_977_178_655_5;
+const SK_HIST_R2: f64 = 0.9906;

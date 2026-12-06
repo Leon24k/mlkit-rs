@@ -28,6 +28,10 @@ use crate::linear::sigmoid;
 const MISSING: u8 = 255;
 /// Histogram slots per feature (254 value bins at most + 1 missing bin, padded to 256).
 const SLOTS: usize = 256;
+/// Below this many `(row, feature)` cells a node histogram is built on one thread.
+const PAR_MIN_WORK: usize = 1 << 19;
+/// Split search runs on one thread for fewer features than this.
+const PAR_MIN_FEATURES: usize = 64;
 
 // ---------------------------------------------------------------------------
 // Hyperparameters shared by regressor and classifier
@@ -366,17 +370,27 @@ impl Grower<'_> {
     }
 
     fn build_hist(&self, idx: &[u32], grad: &[f64], hess: &[f64]) -> Vec<HBin> {
+        // Gather gradients once in node order so the per-feature loops stream them.
+        let ordered: Vec<(f64, f64)> = idx
+            .iter()
+            .map(|&i| (grad[i as usize], hess[i as usize]))
+            .collect();
         let mut hist = vec![HBin::default(); self.edges.len() * SLOTS];
-        hist.par_chunks_mut(SLOTS).enumerate().for_each(|(f, h)| {
+        let fill = |(f, h): (usize, &mut [HBin])| {
             let col = &self.binned[f * self.n..(f + 1) * self.n];
-            for &i in idx {
-                let i = i as usize;
-                let b = &mut h[col[i] as usize];
-                b.g += grad[i];
-                b.h += hess[i];
+            for (&i, &(g, hh)) in idx.iter().zip(&ordered) {
+                let b = &mut h[col[i as usize] as usize];
+                b.g += g;
+                b.h += hh;
                 b.n += 1;
             }
-        });
+        };
+        // ponytail: fixed work threshold; tune if small-node thread overhead shows up.
+        if idx.len() * self.edges.len() >= PAR_MIN_WORK {
+            hist.par_chunks_mut(SLOTS).enumerate().for_each(fill);
+        } else {
+            hist.chunks_mut(SLOTS).enumerate().for_each(fill);
+        }
         hist
     }
 
@@ -384,54 +398,63 @@ impl Grower<'_> {
         let parent = self.score(g, h);
         let min_leaf = self.p.min_samples_leaf as u32;
         let min_h = self.p.min_hessian_in_leaf;
-        (0..self.edges.len())
-            .into_par_iter()
-            .filter_map(|f| {
-                let bins = &hist[f * SLOTS..(f + 1) * SLOTS];
-                let miss = bins[MISSING as usize];
-                let n_value_bins = self.edges[f].len() + 1;
-                let mut best: Option<SplitInfo> = None;
-                for missing_left in [false, true] {
-                    if missing_left && miss.n == 0 {
+        let per_feature = |f: usize| {
+            let bins = &hist[f * SLOTS..(f + 1) * SLOTS];
+            let miss = bins[MISSING as usize];
+            let n_value_bins = self.edges[f].len() + 1;
+            let mut best: Option<SplitInfo> = None;
+            for missing_left in [false, true] {
+                if missing_left && miss.n == 0 {
+                    break;
+                }
+                let (mut gl, mut hl, mut nl) = if missing_left {
+                    (miss.g, miss.h, miss.n)
+                } else {
+                    (0.0, 0.0, 0)
+                };
+                for (b, bin) in bins.iter().enumerate().take(n_value_bins - 1) {
+                    gl += bin.g;
+                    hl += bin.h;
+                    nl += bin.n;
+                    let nr = n - nl;
+                    if nl < min_leaf || hl < min_h {
+                        continue;
+                    }
+                    if nr < min_leaf {
                         break;
                     }
-                    let (mut gl, mut hl, mut nl) = if missing_left {
-                        (miss.g, miss.h, miss.n)
-                    } else {
-                        (0.0, 0.0, 0)
-                    };
-                    for (b, bin) in bins.iter().enumerate().take(n_value_bins - 1) {
-                        gl += bin.g;
-                        hl += bin.h;
-                        nl += bin.n;
-                        let nr = n - nl;
-                        if nl < min_leaf || hl < min_h {
-                            continue;
-                        }
-                        if nr < min_leaf {
-                            break;
-                        }
-                        let hr = h - hl;
-                        if hr < min_h {
-                            continue;
-                        }
-                        let gain = self.score(gl, hl) + self.score(g - gl, hr) - parent;
-                        if gain > 1e-12 && best.is_none_or(|s| gain > s.gain) {
-                            best = Some(SplitInfo {
-                                gain,
-                                feature: f,
-                                bin: b as u8,
-                                // No missing values seen here: send unseen NaN to the bigger child.
-                                missing_left: if miss.n == 0 { nl >= nr } else { missing_left },
-                                gl,
-                                hl,
-                            });
-                        }
+                    let hr = h - hl;
+                    if hr < min_h {
+                        continue;
+                    }
+                    let gain = self.score(gl, hl) + self.score(g - gl, hr) - parent;
+                    if gain > 1e-12 && best.is_none_or(|s| gain > s.gain) {
+                        best = Some(SplitInfo {
+                            gain,
+                            feature: f,
+                            bin: b as u8,
+                            // No missing values seen here: send unseen NaN to the bigger child.
+                            missing_left: if miss.n == 0 { nl >= nr } else { missing_left },
+                            gl,
+                            hl,
+                        });
                     }
                 }
-                best
-            })
-            .max_by(|a, b| a.gain.total_cmp(&b.gain).then(b.feature.cmp(&a.feature)))
+            }
+            best
+        };
+        let cmp = |a: &SplitInfo, b: &SplitInfo| {
+            a.gain.total_cmp(&b.gain).then(b.feature.cmp(&a.feature))
+        };
+        // Split search is O(features * bins): only worth threads for wide data.
+        if self.edges.len() >= PAR_MIN_FEATURES {
+            (0..self.edges.len())
+                .into_par_iter()
+                .filter_map(per_feature)
+                .max_by(cmp)
+        } else {
+            (0..self.edges.len()).filter_map(per_feature).max_by(cmp)
+        }
     }
 
     /// Grow one leaf-wise tree on `rows`. Returns the tree, each leaf's rows + value,
@@ -493,14 +516,16 @@ impl Grower<'_> {
             importances[s.feature] += s.gain;
 
             let col = &self.binned[s.feature * self.n..(s.feature + 1) * self.n];
-            let (left_idx, right_idx): (Vec<u32>, Vec<u32>) = parent.idx.iter().partition(|&&i| {
-                let b = col[i as usize];
+            let goes_left = |i: &u32| {
+                let b = col[*i as usize];
                 if b == MISSING {
                     s.missing_left
                 } else {
                     b <= s.bin
                 }
-            });
+            };
+            let (left_idx, right_idx): (Vec<u32>, Vec<u32>) =
+                parent.idx.iter().partition(|i| goes_left(i));
 
             let (small, large_is_left) = if left_idx.len() <= right_idx.len() {
                 (&left_idx, false)

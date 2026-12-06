@@ -4,6 +4,23 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.7.0] - 2026-12-07
+
+### Added
+- Criterion benchmark suite (`cargo bench -p mlkit --bench toolkit`): scaler, ridge,
+  logistic, random forest, histogram GBM (regressor + classifier), 5-fold CV, and
+  single-row / batch prediction latency.
+- `benchmarks/sklearn_bench.py` running the same tasks in scikit-learn on a
+  bit-identical `SplitMix64` dataset; results and methodology in `BENCHMARKS.md`.
+- `sklearn_parity_on_benchmark_dataset` test: ridge coefficients equal scikit-learn
+  within `1e-9`; histogram GBM held-out R² within 0.005 of scikit-learn.
+- CI compiles the benchmarks (`cargo bench --no-run`).
+
+### Changed
+- Histogram GBM: split search is single-threaded below 64 features and node
+  histograms below 2^19 cells, and gradients are gathered in node order. Fit on
+  10 000 × 10 dropped from ~290 ms to ~125 ms (now 1.9x faster than scikit-learn).
+
 ## [0.6.0] - 2026-12-06
 
 ### Added
@@ -86,6 +103,7 @@ All notable changes to this project are documented here. The format follows
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[0.7.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.3.0...v0.4.0
