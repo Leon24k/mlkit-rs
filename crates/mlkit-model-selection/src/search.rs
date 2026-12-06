@@ -207,7 +207,7 @@ pub fn cartesian3<A: Clone, B: Clone, C: Clone>(a: &[A], b: &[B], c: &[C]) -> Ve
     out
 }
 
-fn evaluate_candidates<P, X, Y, E, F, S>(
+pub(crate) fn evaluate_candidates<P, X, Y, E, F, S>(
     factory: &F,
     candidates: &[P],
     x: &X,

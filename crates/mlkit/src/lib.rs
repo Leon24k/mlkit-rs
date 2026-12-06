@@ -49,12 +49,14 @@ pub mod prelude {
     };
     pub use mlkit_model_selection::{
         Choice, ClassificationMetric, CvSummary, Distribution, GridSearchCV, GroupKFold,
+        HalvingGridSearchCV, HalvingIteration, HalvingRandomSearchCV, HalvingSearchResult,
         IntUniform, KFold, LogUniform, ParamSpace, PermutationImportance, RFECV,
         RandomizedSearchCV, RegressionMetric, RfecvResult, SearchResult, SearchRng, Split,
         StratifiedKFold, TimeSeriesSplit, TrainTestSplit, Uniform, accuracy, cartesian2,
         cartesian3, confusion_matrix, cross_val_score, cross_validate, f1_binary, f1_macro,
-        f1_weighted, log_loss, mae, mape, mse, permutation_importance, precision_binary, r2_score,
-        recall_binary, rmse, roc_auc_score, train_test_split, train_test_split_stratified,
+        f1_weighted, log_loss, mae, mape, mse, nested_cross_val_score, permutation_importance,
+        precision_binary, r2_score, recall_binary, rmse, roc_auc_score, train_test_split,
+        train_test_split_stratified,
     };
     pub use mlkit_pipeline::{
         ColumnTransformer, EstimatorPipeline, FittedColumnTransformer, FittedNumericPipeline,

@@ -1,15 +1,22 @@
 //! Model selection utilities: data splitters, cross-validation, metrics,
-//! [`GridSearchCV`], and [`RandomizedSearchCV`].
+//! [`GridSearchCV`], [`RandomizedSearchCV`], successive halving
+//! ([`HalvingGridSearchCV`], [`HalvingRandomSearchCV`]), nested CV, and model inspection.
 
 pub mod cv;
 pub mod distributions;
+pub mod halving;
 pub mod inspection;
 pub mod metrics;
 pub mod search;
 pub mod split;
 
-pub use cv::{CrossValidateResult, CvSummary, cross_val_score, cross_validate};
+pub use cv::{
+    CrossValidateResult, CvSummary, cross_val_score, cross_validate, nested_cross_val_score,
+};
 pub use distributions::{Choice, Distribution, IntUniform, LogUniform, Uniform};
+pub use halving::{
+    HalvingGridSearchCV, HalvingIteration, HalvingRandomSearchCV, HalvingSearchResult,
+};
 pub use inspection::{PermutationImportance, RFECV, RfecvResult, permutation_importance};
 pub use metrics::{
     ClassificationMetric, RegressionMetric, accuracy, confusion_matrix, f1_binary, f1_macro,

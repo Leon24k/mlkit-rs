@@ -151,3 +151,51 @@ where
         train_scores: train_summary,
     })
 }
+
+/// Nested cross-validation: an unbiased estimate of a *tuned* model's performance.
+///
+/// For every outer split, `tune` receives only the outer-training rows (run any
+/// search with its own inner CV there) and returns a fitted model, which is then
+/// scored on the untouched outer-test rows. Outer folds run in parallel.
+///
+/// ```ignore
+/// let summary = nested_cross_val_score(&x, &y, &outer, |x_tr, y_tr| {
+///     let inner = KFold::new(3).split(x_tr.nrows())?;
+///     GridSearchCV::new(factory).param_grid(grid.clone())
+///         .fit(x_tr, y_tr, &inner, scorer)?
+///         .best_estimator
+///         .ok_or_else(|| MlError::EmptyInput("no refit".into()))
+/// }, scorer)?;
+/// ```
+pub fn nested_cross_val_score<X, Y, M, T, S>(
+    x: &X,
+    y: &Y,
+    outer_splits: &[Split],
+    tune: T,
+    scorer: S,
+) -> Result<CvSummary>
+where
+    X: SampleSet + Sync,
+    Y: TargetSet + Sync,
+    M: Predict<X, Output = Y>,
+    T: Fn(&X, &Y) -> Result<M> + Sync,
+    S: Fn(&Y, &Y) -> Result<f64> + Sync,
+{
+    if outer_splits.is_empty() {
+        return Err(MlError::InvalidSplit(
+            "outer splits cannot be empty".to_owned(),
+        ));
+    }
+    let scores: Result<Vec<f64>> = outer_splits
+        .par_iter()
+        .map(|split| {
+            let model = tune(
+                &x.select_rows(&split.train)?,
+                &y.select_indices(&split.train)?,
+            )?;
+            let preds = model.predict(&x.select_rows(&split.test)?)?;
+            scorer(&y.select_indices(&split.test)?, &preds)
+        })
+        .collect();
+    CvSummary::from_scores(scores?)
+}

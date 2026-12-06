@@ -4,6 +4,16 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.6.0] - 2026-12-06
+
+### Added
+- `HalvingGridSearchCV` and `HalvingRandomSearchCV` (successive halving): candidates
+  start on `min_resources` training rows per fold (default "exhaust": the final
+  round uses all rows), the best `1 / factor` survive each round, and the budget
+  grows by `factor`. Per-round results in `HalvingSearchResult::iterations`.
+- `nested_cross_val_score`: outer folds in parallel, any inner tuning procedure
+  via a closure returning a fitted model.
+
 ## [0.5.0] - 2026-12-06
 
 ### Added
@@ -76,6 +86,7 @@ All notable changes to this project are documented here. The format follows
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[0.6.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.5.0...v0.6.0
 [0.5.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.4.0...v0.5.0
 [0.4.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.3.0...v0.4.0
 [0.3.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.2.0...v0.3.0
