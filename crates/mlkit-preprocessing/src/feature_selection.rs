@@ -136,6 +136,7 @@ impl TransformOne<[f64]> for FittedVarianceThreshold {
 
 /// Univariate feature scoring statistic for [`SelectKBest`].
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ScoreFunc {
     /// One-way ANOVA F-statistic for classification targets (`Array1<usize>`).
     AnovaF,

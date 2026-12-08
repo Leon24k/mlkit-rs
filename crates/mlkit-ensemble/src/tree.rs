@@ -10,6 +10,7 @@ use serde::{Deserialize, Serialize};
 
 /// Impurity criterion for [`DecisionTreeClassifier`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ClassificationCriterion {
     /// Gini impurity.
     #[default]

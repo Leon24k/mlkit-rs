@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.0] - 2026-12-08
+
+First stable release. The public API is now covered by semantic versioning.
+
+### Changed
+- **Breaking:** `MlError`, `RegressionLoss`, `ClassificationCriterion`,
+  `RegressionMetric`, `ClassificationMetric`, `ElementwiseOp`, `ImputeStrategy`,
+  `CategoricalImputeStrategy`, `ScoreFunc`, and `HandleUnknown` are
+  `#[non_exhaustive]`, so variants can be added in minor releases. Downstream
+  `match`es on them need a wildcard arm.
+- Stability chapter documents the 1.0 guarantees.
+
 ## [0.9.0] - 2026-12-08
 
 ### Added
@@ -137,6 +149,7 @@ All notable changes to this project are documented here. The format follows
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[1.0.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.6.0...v0.7.0

@@ -8,6 +8,7 @@ use serde::{Deserialize, Serialize};
 
 /// Policy for handling categories encountered during `transform` that were not seen during `fit`.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum HandleUnknown {
     /// Return [`MlError::UnknownCategory`].
     Error,

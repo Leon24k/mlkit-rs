@@ -24,9 +24,9 @@ mlkit-rs/
 │   ├── mlkit-core/            # Traits (Fit, Transform, Predict, PredictOne), Table/Row/Schema, Artifact I/O
 │   ├── mlkit-preprocessing/   # Scalers, Imputers, OneHot/Ordinal Encoders, Feature Selection
 │   ├── mlkit-pipeline/        # Fluent Pipeline, NumericPipeline, mixed-type ColumnTransformer
-│   ├── mlkit-model-selection/ # Splitters, Metrics, parallel cross_val_score, GridSearchCV, RandomizedSearchCV
-│   ├── mlkit-ensemble/        # Pure-Rust Ridge/Logistic (faer), CART, RandomForest, Native GBDT
-│   ├── mlkit-adapters/        # Optional zero-copy `linfa 0.9` adapter
+│   ├── mlkit-model-selection/ # Splitters, Metrics, cross_val_score, Grid/Randomized/Halving search, RFECV
+│   ├── mlkit-ensemble/        # Pure-Rust Ridge/Logistic (faer), CART, RandomForest, GBDT, histogram GBDT
+│   ├── mlkit-adapters/        # Optional linfa / Arrow / Polars / Perpetual adapters
 │   └── mlkit/                 # Umbrella crate + prelude + end-to-end tests + examples
 ├── examples/
 │   ├── serving/               # axum HTTP inference service

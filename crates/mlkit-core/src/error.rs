@@ -7,6 +7,7 @@ pub type Result<T> = std::result::Result<T, MlError>;
 
 /// Unified error enum for training, transformation, model selection, and I/O.
 #[derive(Debug, Error)]
+#[non_exhaustive]
 pub enum MlError {
     /// Input matrix or table had an unexpected number of rows or columns.
     #[error("shape mismatch: {0}")]

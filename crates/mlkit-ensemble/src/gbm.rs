@@ -21,6 +21,7 @@ use crate::tree::{DecisionTreeRegressor, FittedDecisionTreeRegressor, MaxFeature
 
 /// Loss function minimized by [`GradientBoostingRegressor`].
 #[derive(Debug, Clone, Copy, Default, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum RegressionLoss {
     /// Least squares loss $\frac{1}{2}(y - \hat{y})^2$.
     #[default]

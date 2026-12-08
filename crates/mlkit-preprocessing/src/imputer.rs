@@ -11,6 +11,7 @@ use crate::scaler::{percentile_sorted, validate_ncols};
 
 /// Strategy used by [`SimpleImputer`] to fill missing (`NaN`) numeric entries.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ImputeStrategy {
     /// Replace missing values with the column arithmetic mean.
     Mean,
@@ -196,6 +197,7 @@ impl TransformOne<[f64]> for FittedSimpleImputer {
 
 /// Strategy used by [`CategoricalImputer`] to fill missing (`None`) string entries.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum CategoricalImputeStrategy {
     /// Fill missing entries with the most frequent observed category (lexicographically smallest on ties).
     MostFrequent,

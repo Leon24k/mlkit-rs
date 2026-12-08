@@ -67,6 +67,7 @@ pub fn mape(y_true: &Array1<f64>, y_pred: &Array1<f64>) -> Result<f64> {
 /// Regression scorer enum where **higher values are always better** (loss metrics are negated),
 /// matching `scikit-learn` scoring conventions for `GridSearchCV`.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum RegressionMetric {
     /// Coefficient of determination ($R^2$).
     R2,
@@ -252,6 +253,7 @@ pub fn log_loss(y_true: &Array1<usize>, y_prob: &Array1<f64>) -> Result<f64> {
 
 /// Classification scorer enum (higher is always better).
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ClassificationMetric {
     /// Classification accuracy.
     Accuracy,

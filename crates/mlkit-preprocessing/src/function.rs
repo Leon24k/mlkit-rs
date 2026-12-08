@@ -6,6 +6,7 @@ use serde::{Deserialize, Serialize};
 
 /// Built-in element-wise numeric operations that serialize cleanly via `serde`.
 #[derive(Debug, Clone, Copy, PartialEq, Serialize, Deserialize)]
+#[non_exhaustive]
 pub enum ElementwiseOp {
     /// Natural logarithm of `1 + x` (`(1 + x).ln()`). Requires `x > -1.0`.
     Log1p,
