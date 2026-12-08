@@ -1,0 +1,8 @@
+[book]
+title = "The mlkit-rs Guide"
+authors = ["mlkit-rs contributors"]
+language = "en"
+src = "src"
+
+[output.html]
+git-repository-url = "https://github.com/Leon24k/mlkit-rs"

@@ -28,6 +28,10 @@ mlkit-rs/
 │   ├── mlkit-ensemble/        # Pure-Rust Ridge/Logistic (faer), CART, RandomForest, Native GBDT
 │   ├── mlkit-adapters/        # Optional zero-copy `linfa 0.9` adapter
 │   └── mlkit/                 # Umbrella crate + prelude + end-to-end tests + examples
+├── examples/
+│   ├── serving/               # axum HTTP inference service
+│   └── wasm/                  # browser inference via wasm-bindgen
+├── book/                      # mdBook user guide (`mdbook serve book`)
 └── docs/
     └── architecture.md        # Trait design, typestate patterns, and sklearn migration guide
 ```
@@ -89,6 +93,17 @@ NA,6200,Bandung,gold,1
     println!("Prediction: {pred}");
     Ok(())
 }
+```
+
+---
+
+## User Guide
+
+The full guide — including *Migrating from scikit-learn in a day* and production
+serving (axum, WebAssembly) — lives in [`book/`](book/src/SUMMARY.md):
+
+```bash
+mdbook serve book   # http://localhost:3000
 ```
 
 ---

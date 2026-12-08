@@ -1,0 +1,16 @@
+[package]
+name = "mlkit-serving-example"
+description = "Serve an mlkit pipeline over HTTP with axum"
+version = "0.0.0"
+edition.workspace = true
+license.workspace = true
+publish = false
+
+[dependencies]
+axum = "0.8"
+mlkit = { path = "../../crates/mlkit" }
+serde = { workspace = true }
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
+
+[lints]
+workspace = true

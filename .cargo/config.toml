@@ -1,0 +1,10 @@
+# Keep `target/` small: no incremental cache, and line-table-only debug info
+# (backtraces still show file:line; `.pdb` files shrink a lot on Windows).
+[build]
+incremental = false
+
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.test]
+debug = "line-tables-only"

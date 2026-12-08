@@ -33,7 +33,30 @@ jobs:
         run: |
           cargo run -p mlkit --example tabular_pipeline
           cargo run -p mlkit --example gbm_tuning
+          cargo run -p mlkit --example model_selection_tour
       - name: Compile benchmarks
+        if: matrix.os == 'ubuntu-latest'
         run: cargo bench -p mlkit --no-run
       - name: Documentation
         run: cargo doc --workspace --all-features --no-deps
+
+  wasm:
+    name: WebAssembly build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo build -p mlkit-wasm-example --target wasm32-unknown-unknown --release
+
+  book:
+    name: User guide (mdBook)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: mdbook
+      - run: mdbook build book

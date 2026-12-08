@@ -299,10 +299,12 @@ impl Row {
         self.values.get(name)
     }
 
-    /// Get a numeric cell value by column name.
+    /// Get a numeric cell value by column name (a null of either kind reads as `None`).
     pub fn get_float(&self, name: &str) -> Result<Option<f64>> {
         match self.values.get(name) {
             Some(CellValue::Float(v)) => Ok(*v),
+            // A null carries no type (e.g. JSON `null`), so it is missing for either kind.
+            Some(CellValue::Categorical(None)) => Ok(None),
             Some(CellValue::Categorical(_)) => Err(MlError::SchemaMismatch(format!(
                 "column `{name}` expected Float, got Categorical"
             ))),
@@ -312,10 +314,11 @@ impl Row {
         }
     }
 
-    /// Get a categorical cell value by column name.
+    /// Get a categorical cell value by column name (a null of either kind reads as `None`).
     pub fn get_categorical(&self, name: &str) -> Result<Option<&str>> {
         match self.values.get(name) {
             Some(CellValue::Categorical(v)) => Ok(v.as_deref()),
+            Some(CellValue::Float(None)) => Ok(None),
             Some(CellValue::Float(_)) => Err(MlError::SchemaMismatch(format!(
                 "column `{name}` expected Categorical, got Float"
             ))),
