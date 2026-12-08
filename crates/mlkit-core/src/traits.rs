@@ -189,3 +189,51 @@ impl<T: Clone> TargetSet for Vec<T> {
         Ok(out)
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use ndarray::array;
+
+    #[test]
+    fn row_selection_preserves_order_and_rejects_out_of_bounds() {
+        let x = array![[1.0, 2.0], [3.0, 4.0], [5.0, 6.0]];
+        assert_eq!(x.n_samples(), 3);
+        assert_eq!(
+            x.select_rows(&[2, 0]).unwrap(),
+            array![[5.0, 6.0], [1.0, 2.0]]
+        );
+        assert!(x.select_rows(&[3]).is_err());
+
+        let y = array![10usize, 20, 30];
+        assert_eq!(TargetSet::len(&y), 3);
+        assert!(!TargetSet::is_empty(&y));
+        assert_eq!(y.select_indices(&[2, 2]).unwrap(), array![30, 30]);
+        assert!(y.select_indices(&[3]).is_err());
+
+        let v = vec!["a", "b"];
+        assert_eq!(v.select_indices(&[1, 0]).unwrap(), vec!["b", "a"]);
+        assert!(v.select_indices(&[2]).is_err());
+        assert!(TargetSet::is_empty(&Vec::<u8>::new()));
+    }
+
+    struct Doubler;
+    impl Fit<[f64]> for Doubler {
+        type Fitted = Self;
+        fn fit(&self, _x: &[f64], _y: &()) -> Result<Self> {
+            Ok(Self)
+        }
+    }
+    impl Transform<[f64]> for Doubler {
+        type Output = Vec<f64>;
+        fn transform(&self, x: &[f64]) -> Result<Vec<f64>> {
+            Ok(x.iter().map(|v| v * 2.0).collect())
+        }
+    }
+
+    #[test]
+    fn fit_transform_fits_then_transforms() {
+        let (_, out) = Doubler.fit_transform(&[1.0, 2.0][..], &()).unwrap();
+        assert_eq!(out, vec![2.0, 4.0]);
+    }
+}

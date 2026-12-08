@@ -4,6 +4,20 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.9.0] - 2026-12-08
+
+### Added
+- Property-based tests (`proptest`): scaler round-trips, splitter partitions,
+  prediction shapes and probability rows, artifact round-trips.
+- CI jobs: MSRV build on Rust 1.88, line-coverage gate (`cargo llvm-cov`, 75%),
+  and `cargo semver-checks` against the latest release tag.
+- Unit tests for `FunctionTransformer` and the `SampleSet` / `TargetSet` impls.
+
+### Changed
+- Workspace uses Cargo resolver 3 (MSRV-aware dependency resolution).
+- `.cargo/config.toml` turns off the incremental cache and uses line-table debug
+  info, which keeps `target/` small.
+
 ## [0.8.0] - 2026-12-07
 
 ### Added
@@ -123,6 +137,7 @@ All notable changes to this project are documented here. The format follows
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[0.9.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.7.0...v0.8.0
 [0.7.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.6.0...v0.7.0
 [0.6.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.5.0...v0.6.0

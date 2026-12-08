@@ -26,6 +26,7 @@ mlkit-adapters = { workspace = true, optional = true }
 ndarray.workspace = true
 
 [dev-dependencies]
+proptest = { version = "1", default-features = false, features = ["std"] }
 criterion = { version = "0.8", default-features = false, features = ["cargo_bench_support"] }
 linfa-trees.workspace = true
 rand.workspace = true

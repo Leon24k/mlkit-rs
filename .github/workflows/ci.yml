@@ -60,3 +60,46 @@ jobs:
         with:
           tool: mdbook
       - run: mdbook build book
+
+  msrv:
+    name: MSRV (1.88)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@1.88
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo check -p mlkit -p mlkit-derive --features linfa,arrow
+
+  coverage:
+    name: Coverage
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: llvm-tools-preview
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-llvm-cov
+      - run: >
+          cargo llvm-cov --workspace
+          --exclude mlkit-serving-example --exclude mlkit-wasm-example --exclude mlkit-derive
+          --fail-under-lines 75
+
+  semver:
+    name: SemVer check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - uses: taiki-e/install-action@v2
+        with:
+          tool: cargo-semver-checks
+      # Baseline is the most recent release tag (the crates are not on crates.io).
+      - run: >
+          cargo semver-checks --baseline-rev "$(git describe --tags --abbrev=0)"
+          --workspace --exclude mlkit-derive
