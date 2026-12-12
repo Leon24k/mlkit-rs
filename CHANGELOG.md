@@ -4,6 +4,18 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.0.1] - 2026-12-13
+
+First release published to crates.io.
+
+### Changed
+- The umbrella crate is published as `mlkit-rs` (the `mlkit` name is taken on
+  crates.io). The library name is still `mlkit`: depend on it with
+  `mlkit = { package = "mlkit-rs", version = "1" }` and keep `use mlkit::prelude::*`.
+- Tagging `vX.Y.Z` now tests, publishes every crate to crates.io, and creates the
+  GitHub release (`.github/workflows/release.yml`).
+- README rewritten; crate descriptions refreshed.
+
 ## [1.0.0] - 2026-12-08
 
 First stable release. The public API is now covered by semantic versioning.
@@ -149,6 +161,7 @@ First stable release. The public API is now covered by semantic versioning.
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[1.0.1]: https://github.com/Leon24k/mlkit-rs/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.8.0...v0.9.0
 [0.8.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.7.0...v0.8.0
