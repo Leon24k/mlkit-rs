@@ -4,7 +4,7 @@
 [dependencies]
 mlkit = "1"
 # optional integrations:
-# mlkit = { version = "1", features = ["arrow", "polars", "linfa"] }
+# mlkit = { package = "mlkit-rs", version = "1", features = ["arrow", "polars", "linfa"] }
 ```
 
 Everything you normally need is in the prelude:
@@ -22,7 +22,7 @@ versioned artifact → single-row prediction:
 {{#include ../../crates/mlkit/examples/tabular_pipeline.rs}}
 ```
 
-Run it with `cargo run -p mlkit --example tabular_pipeline`.
+Run it with `cargo run -p mlkit-rs --example tabular_pipeline`.
 
 ## The three traits to know
 

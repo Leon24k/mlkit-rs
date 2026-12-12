@@ -35,13 +35,14 @@ or BLAS in the build.
 
 ## Install
 
-The crates are not on crates.io yet; depend on a release tag:
-
 ```toml
 [dependencies]
-mlkit = { git = "https://github.com/Leon24k/mlkit-rs", tag = "v1.0.0" }
+mlkit = { package = "mlkit-rs", version = "1" }
 ndarray = "0.16"
 ```
+
+The package is `mlkit-rs` on crates.io (the `mlkit` name is taken); the `package`
+key above lets you keep writing `use mlkit::prelude::*`.
 
 Optional features, all off by default:
 
@@ -155,9 +156,9 @@ Most names carry over. The differences that matter:
 ## Examples
 
 ```bash
-cargo run -p mlkit --example tabular_pipeline       # CSV → pipeline → artifact → predict_one
-cargo run -p mlkit --example gbm_tuning             # #[derive(ParamSpace)] + search
-cargo run -p mlkit --example model_selection_tour   # halving search, nested CV, RFECV, permutation importance
+cargo run -p mlkit-rs --example tabular_pipeline       # CSV → pipeline → artifact → predict_one
+cargo run -p mlkit-rs --example gbm_tuning             # #[derive(ParamSpace)] + search
+cargo run -p mlkit-rs --example model_selection_tour   # halving search, nested CV, RFECV, permutation importance
 cargo run -p mlkit-serving-example                  # axum HTTP inference service
 cargo build -p mlkit-wasm-example --target wasm32-unknown-unknown --release
 ```
@@ -211,7 +212,7 @@ cargo fmt --all -- --check
 cargo clippy --workspace --all-targets -- -D warnings
 cargo test --workspace
 cargo doc --workspace --no-deps
-cargo bench -p mlkit --bench toolkit
+cargo bench -p mlkit-rs --bench toolkit
 ```
 
 Add `--all-features` to cover the Arrow, Polars, and Perpetual adapters. That build

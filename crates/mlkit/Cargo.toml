@@ -1,6 +1,7 @@
 [package]
-name = "mlkit"
+name = "mlkit-rs"
 description = "Pure-Rust classical machine learning toolkit: Pipelines, ColumnTransformer, Preprocessing, GridSearchCV, and Native Gradient Boosting"
+readme = "../../README.md"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
@@ -8,6 +9,10 @@ license.workspace = true
 repository.workspace = true
 keywords.workspace = true
 categories.workspace = true
+
+[lib]
+# Published as `mlkit-rs` (`mlkit` on crates.io is taken); imported as `mlkit`.
+name = "mlkit"
 
 [features]
 default = []

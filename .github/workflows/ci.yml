@@ -31,12 +31,12 @@ jobs:
         run: cargo test --workspace --all-features
       - name: Run examples
         run: |
-          cargo run -p mlkit --example tabular_pipeline
-          cargo run -p mlkit --example gbm_tuning
-          cargo run -p mlkit --example model_selection_tour
+          cargo run -p mlkit-rs --example tabular_pipeline
+          cargo run -p mlkit-rs --example gbm_tuning
+          cargo run -p mlkit-rs --example model_selection_tour
       - name: Compile benchmarks
         if: matrix.os == 'ubuntu-latest'
-        run: cargo bench -p mlkit --no-run
+        run: cargo bench -p mlkit-rs --no-run
       - name: Documentation
         run: cargo doc --workspace --all-features --no-deps
 
@@ -68,7 +68,7 @@ jobs:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@1.88
       - uses: Swatinem/rust-cache@v2
-      - run: cargo check -p mlkit -p mlkit-derive --features linfa,arrow
+      - run: cargo check -p mlkit-rs -p mlkit-derive --features linfa,arrow
 
   coverage:
     name: Coverage
@@ -102,4 +102,6 @@ jobs:
       # Baseline is the most recent release tag (the crates are not on crates.io).
       - run: >
           cargo semver-checks --baseline-rev "$(git describe --tags --abbrev=0)"
-          --workspace --exclude mlkit-derive
+          --workspace --exclude mlkit-derive --exclude mlkit-rs
+      # ponytail: `mlkit-rs` was named `mlkit` in v1.0.0, so that tag has no baseline
+      # for it. Drop the exclude once a tag containing `mlkit-rs` exists.

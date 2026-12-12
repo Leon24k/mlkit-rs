@@ -8,7 +8,7 @@ publish = false
 
 [dependencies]
 axum = "0.8"
-mlkit = { path = "../../crates/mlkit" }
+mlkit = { package = "mlkit-rs", path = "../../crates/mlkit" }
 serde = { workspace = true }
 tokio = { version = "1", features = ["macros", "rt-multi-thread", "net"] }
 

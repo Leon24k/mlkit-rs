@@ -1,6 +1,6 @@
 [package]
 name = "mlkit-ensemble"
-description = "Pure-Rust linear models, CART decision trees, Random Forest, and native Gradient Boosting for mlkit-rs"
+description = "Pure-Rust linear models, decision trees, random forest, gradient boosting, and histogram gradient boosting for mlkit-rs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,6 +1,6 @@
 [package]
 name = "mlkit-model-selection"
-description = "Cross-validation splitters, evaluation metrics, GridSearchCV, and RandomizedSearchCV for mlkit-rs"
+description = "Cross-validation, metrics, grid / randomized / halving search, RFECV, and permutation importance for mlkit-rs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

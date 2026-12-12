@@ -14,7 +14,7 @@ operate on raw tables and refit preprocessing per fold (no leakage).
 ## Arrow and Polars
 
 ```toml
-mlkit = { version = "1", features = ["arrow"] }   # or "polars"
+mlkit = { package = "mlkit-rs", version = "1", features = ["arrow"] }   # or "polars"
 ```
 
 ```rust,ignore

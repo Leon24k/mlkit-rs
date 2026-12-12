@@ -1,6 +1,6 @@
 [package]
 name = "mlkit-adapters"
-description = "Ecosystem adapters bridging Linfa and external Rust ML estimators into mlkit-rs pipelines"
+description = "Optional linfa, Arrow, Polars, and Perpetual adapters for mlkit-rs"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -7,7 +7,7 @@ and [`benchmarks/sklearn_bench.py`](benchmarks/sklearn_bench.py);
 `tests/numerical_parity.rs` asserts the two stay identical.
 
 ```bash
-cargo bench -p mlkit --bench toolkit     # Rust (criterion, median)
+cargo bench -p mlkit-rs --bench toolkit     # Rust (criterion, median)
 python benchmarks/sklearn_bench.py       # scikit-learn (best of N, n_jobs=-1 where available)
 ```
 
