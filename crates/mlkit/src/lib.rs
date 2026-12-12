@@ -13,6 +13,7 @@
 //! - [`ensemble`] — Pure-Rust `RidgeRegression`, `LogisticRegression`, CART trees, parallel `RandomForest`, native `GradientBoosting`
 //! - `adapters` (features `linfa`, `arrow`, `polars`, `perpetual`) — `linfa 0.9` estimators,
 //!   Arrow `RecordBatch` / Polars `DataFrame` ⇄ `Table`, and the `perpetual` GBM
+#![doc(html_logo_url = "https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/logo.png")]
 
 pub use mlkit_core as core;
 pub use mlkit_ensemble as ensemble;

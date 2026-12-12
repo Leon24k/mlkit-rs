@@ -14,7 +14,8 @@ First release published to crates.io.
   `mlkit = { package = "mlkit-rs", version = "1" }` and keep `use mlkit::prelude::*`.
 - Tagging `vX.Y.Z` now tests, publishes every crate to crates.io, and creates the
   GitHub release (`.github/workflows/release.yml`).
-- README rewritten; crate descriptions refreshed.
+- README rewritten with a logo and a demo GIF; crate descriptions refreshed; docs.rs
+  shows the logo.
 
 ## [1.0.0] - 2026-12-08
 

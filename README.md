@@ -1,10 +1,19 @@
-# mlkit-rs
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/logo.svg" alt="mlkit-rs" width="380">
+</p>
 
-[![CI](https://github.com/Leon24k/mlkit-rs/actions/workflows/ci.yml/badge.svg)](https://github.com/Leon24k/mlkit-rs/actions/workflows/ci.yml)
-[![Release](https://img.shields.io/github/v/release/Leon24k/mlkit-rs)](https://github.com/Leon24k/mlkit-rs/releases)
-[![MSRV 1.88](https://img.shields.io/badge/MSRV-1.88-orange.svg)](#stability)
-[![Unsafe forbidden](https://img.shields.io/badge/unsafe-forbidden-brightgreen.svg)](#design)
-[![License: MIT OR Apache-2.0](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg)](#license)
+<p align="center">
+  <strong>Classical machine learning for tabular data, in pure Rust.</strong>
+</p>
+
+<p align="center">
+  <a href="https://github.com/Leon24k/mlkit-rs/actions/workflows/ci.yml"><img src="https://github.com/Leon24k/mlkit-rs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
+  <a href="https://crates.io/crates/mlkit-rs"><img src="https://img.shields.io/crates/v/mlkit-rs.svg" alt="crates.io"></a>
+  <a href="https://docs.rs/mlkit-rs"><img src="https://img.shields.io/docsrs/mlkit-rs" alt="docs.rs"></a>
+  <a href="#stability"><img src="https://img.shields.io/badge/MSRV-1.88-orange.svg" alt="MSRV 1.88"></a>
+  <a href="#design"><img src="https://img.shields.io/badge/unsafe-forbidden-brightgreen.svg" alt="unsafe forbidden"></a>
+  <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License: MIT OR Apache-2.0"></a>
+</p>
 
 A scikit-learn-style toolkit for classical machine learning on tabular data, written
 in pure Rust. Train a preprocessing + model pipeline, tune it with cross-validation,
@@ -19,6 +28,10 @@ or BLAS in the build.
 - **Serving**: `predict_one` on a single row gives the same answer as batch
   prediction; fitted pipelines serialize to versioned JSON or MessagePack.
 - **Runs anywhere Rust does**: Linux, macOS, Windows, and `wasm32-unknown-unknown`.
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/demo.gif" alt="Defining a typed search space with derive(ParamSpace), then running the model_selection_tour and tabular_pipeline examples" width="820">
+</p>
 
 ## Contents
 
