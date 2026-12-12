@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/logo.svg" alt="mlkit-rs" width="380">
+  <img src="assets/logo.svg" alt="mlkit-rs" width="380">
 </p>
 
 <p align="center">
@@ -30,7 +30,7 @@ or BLAS in the build.
 - **Runs anywhere Rust does**: Linux, macOS, Windows, and `wasm32-unknown-unknown`.
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/demo.gif" alt="Defining a typed search space with derive(ParamSpace), then running the model_selection_tour and tabular_pipeline examples" width="820">
+  <img src="assets/demo.gif" alt="Defining a typed search space with derive(ParamSpace), then running the model_selection_tour and tabular_pipeline examples" width="820">
 </p>
 
 ## Contents
