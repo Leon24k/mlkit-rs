@@ -345,13 +345,18 @@ mod tests {
         assert!(P::space().depth(IntUniform::new(1, 2)).build().is_err());
     }
 
-    // Field names that match the macro's own locals (`out`, `rng`) or need a raw identifier.
+    // Field names that match the macro's own locals (`out`, `rng`), a trait method the
+    // generated code calls (`default`), or need a raw identifier. A cfg'd-out field is
+    // stripped before the derive sees it.
     #[derive(Debug, Clone, PartialEq, ParamSpace)]
     #[param_space(crate = "crate")]
     struct Clash {
         out: usize,
         rng: usize,
+        default: usize,
         r#type: usize,
+        #[cfg(any())]
+        gone: usize,
     }
 
     #[test]
@@ -359,6 +364,7 @@ mod tests {
         let grid = Clash::grid()
             .out([1, 2])
             .rng([3])
+            .default([5])
             .r#type([4])
             .build()
             .unwrap();
@@ -368,21 +374,30 @@ mod tests {
             Clash {
                 out: 2,
                 rng: 3,
+                default: 5,
                 r#type: 4
             }
         );
         // Missing-field errors name the field without the `r#` prefix.
-        let err = Clash::grid().out([1]).rng([3]).build().unwrap_err();
+        let err = Clash::grid()
+            .out([1])
+            .rng([3])
+            .default([5])
+            .build()
+            .unwrap_err();
         assert!(err.to_string().contains("type") && !err.to_string().contains("r#"));
 
         let sampler = Clash::space()
             .out(IntUniform::new(1, 4))
             .rng(IntUniform::new(5, 9))
+            .default(Choice::new([6]))
             .r#type(Choice::new([7]))
             .build()
             .unwrap();
         let mut rng = SearchRng::seed_from_u64(0);
         let c = sampler(&mut rng);
-        assert!((1..=4).contains(&c.out) && (5..=9).contains(&c.rng) && c.r#type == 7);
+        assert!(
+            (1..=4).contains(&c.out) && (5..=9).contains(&c.rng) && c.default == 6 && c.r#type == 7
+        );
     }
 }

@@ -169,13 +169,46 @@ fn expand(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
         impl #name {
             /// Start a cartesian grid builder for these hyperparameters.
             #vis fn grid() -> #grid {
-                #grid::default()
+                <#grid as ::core::default::Default>::default()
             }
 
             /// Start a randomized search space builder for these hyperparameters.
             #vis fn space() -> #space {
-                #space::default()
+                <#space as ::core::default::Default>::default()
             }
         }
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::expand;
+
+    #[test]
+    fn field_named_build_is_rejected_with_a_clear_error() {
+        for input in [
+            syn::parse_quote!(
+                struct P {
+                    depth: usize,
+                    build: usize,
+                }
+            ),
+            syn::parse_quote!(
+                struct P {
+                    r#build: usize,
+                }
+            ),
+        ] {
+            let err = expand(&input).unwrap_err().to_string();
+            assert!(err.contains("cannot be named `build`"), "{err}");
+        }
+        assert!(
+            expand(&syn::parse_quote!(
+                struct P {
+                    builder: usize,
+                }
+            ))
+            .is_ok()
+        );
+    }
 }

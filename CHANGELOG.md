@@ -21,13 +21,14 @@ All notable changes to this project are documented here. The format follows
   they are absolute URLs now.
 - The guide's *Getting Started* chapter told readers to depend on `mlkit = "1"`,
   which is a different crate. It now shows the `mlkit-rs` package.
-- `#[derive(ParamSpace)]` failed to compile on a struct with a field named `out`
-  or `rng`. A field named `build` now gets a clear error instead of a duplicate
-  definition error, and raw identifiers (`r#type`) are reported without the `r#`.
+- `#[derive(ParamSpace)]` failed to compile on a struct with a field named `out`,
+  `rng`, or `default`. A field named `build` now gets a clear error instead of a
+  duplicate definition error, and raw identifiers (`r#type`) are reported without
+  the `r#`.
 
 ### Changed
 - `mlkit-derive` builds against `syn` 3, the version `serde` and `thiserror`
-  already use, so downstream builds compile one copy of `syn`.
+  already use.
 
 ## [1.0.1] - 2026-12-13
 
