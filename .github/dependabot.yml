@@ -9,6 +9,10 @@ updates:
         patterns: ["*"]
   - package-ecosystem: cargo
     directory: /
+    ignore:
+      # ndarray types are part of the public API; a new 0.x is a breaking change
+      # for users and has to wait for mlkit-rs 2.0.
+      - dependency-name: ndarray
     schedule:
       interval: monthly
     groups:
