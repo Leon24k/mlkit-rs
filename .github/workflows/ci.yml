@@ -102,6 +102,4 @@ jobs:
       # Baseline is the most recent release tag (the crates are not on crates.io).
       - run: >
           cargo semver-checks --baseline-rev "$(git describe --tags --abbrev=0)"
-          --workspace --exclude mlkit-derive --exclude mlkit-rs
-      # ponytail: `mlkit-rs` was named `mlkit` in v1.0.0, so that tag has no baseline
-      # for it. Drop the exclude once a tag containing `mlkit-rs` exists.
+          --workspace --exclude mlkit-derive
