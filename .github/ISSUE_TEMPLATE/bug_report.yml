@@ -1,0 +1,33 @@
+name: Bug report
+description: Something gives a wrong result, panics, or fails to build
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened
+      description: What you did, what you expected, and what you got instead. Paste the full error or panic message.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: The smallest program that shows the problem.
+      render: rust
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: mlkit-rs version and features
+      placeholder: "1.0.1, features: arrow"
+    validations:
+      required: true
+  - type: input
+    id: env
+    attributes:
+      label: Rust version and platform
+      placeholder: "rustc 1.90.0, Ubuntu 24.04 x86_64"
+    validations:
+      required: true

@@ -19,8 +19,9 @@ edition = "2024"
 rust-version = "1.88"
 license = "MIT OR Apache-2.0"
 repository = "https://github.com/Leon24k/mlkit-rs"
+homepage = "https://leon24k.github.io/mlkit-rs/"
 keywords = ["machine-learning", "tabular", "pipeline", "scikit-learn", "gradient-boosting"]
-categories = ["science", "algorithms"]
+categories = ["science", "algorithms", "mathematics"]
 
 [workspace.dependencies]
 mlkit-core = { path = "crates/mlkit-core", version = "1.0.1" }

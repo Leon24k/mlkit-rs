@@ -4,6 +4,24 @@ All notable changes to this project are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project adheres to
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+- Every sub-crate has its own README, keywords, and categories, so its crates.io
+  page is no longer blank.
+- The user guide is published at <https://leon24k.github.io/mlkit-rs/> and set as
+  the crates' homepage.
+- A tested example on the docs.rs front page; the README quick start now runs as
+  a doctest.
+- `CONTRIBUTING.md`, `SECURITY.md`, `CODE_OF_CONDUCT.md`, issue and pull request
+  templates, and Dependabot.
+
+### Fixed
+- The logo, demo GIF, and document links in the README were broken on crates.io;
+  they are absolute URLs now.
+- The guide's *Getting Started* chapter told readers to depend on `mlkit = "1"`,
+  which is a different crate. It now shows the `mlkit-rs` package.
+
 ## [1.0.1] - 2026-12-13
 
 First release published to crates.io.
@@ -162,6 +180,7 @@ First stable release. The public API is now covered by semantic versioning.
   `GridSearchCV`, `RandomizedSearchCV`, pure-Rust linear models, CART,
   `RandomForest`, native gradient boosting, and the `linfa` adapter.
 
+[Unreleased]: https://github.com/Leon24k/mlkit-rs/compare/v1.0.1...HEAD
 [1.0.1]: https://github.com/Leon24k/mlkit-rs/compare/v1.0.0...v1.0.1
 [1.0.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.9.0...v1.0.0
 [0.9.0]: https://github.com/Leon24k/mlkit-rs/compare/v0.8.0...v0.9.0

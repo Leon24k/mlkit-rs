@@ -14,7 +14,7 @@ hyperparameter search, gradient boosting — to Rust, with:
 
 | Crate | Purpose |
 |---|---|
-| `mlkit` | Umbrella crate and `prelude` — depend on this one |
+| `mlkit-rs` | Umbrella crate and `prelude` — depend on this one (imported as `mlkit`) |
 | `mlkit-core` | Traits, `Table` / `Row` / `Schema`, `Artifact`, errors |
 | `mlkit-preprocessing` | Scalers, imputers, encoders, feature selection, `RFE` |
 | `mlkit-pipeline` | `Pipeline`, `NumericPipeline`, `ColumnTransformer` |

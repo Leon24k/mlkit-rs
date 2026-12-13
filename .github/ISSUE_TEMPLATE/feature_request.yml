@@ -1,0 +1,21 @@
+name: Feature request
+description: A new estimator, transformer, metric, or API
+labels: [enhancement]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do
+      description: The use case, not only the solution.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed API
+      description: A sketch of how it would look in code. Name the scikit-learn equivalent if there is one.
+      render: rust
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Workarounds you tried

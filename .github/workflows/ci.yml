@@ -99,7 +99,7 @@ jobs:
       - uses: taiki-e/install-action@v2
         with:
           tool: cargo-semver-checks
-      # Baseline is the most recent release tag (the crates are not on crates.io).
+      # Baseline is the most recent release tag.
       - run: >
           cargo semver-checks --baseline-rev "$(git describe --tags --abbrev=0)"
           --workspace --exclude mlkit-derive

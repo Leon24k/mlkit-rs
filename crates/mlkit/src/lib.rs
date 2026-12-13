@@ -5,12 +5,46 @@
 //! mixed-type [`pipeline::ColumnTransformer`], leak-free parallel [`model_selection::GridSearchCV`],
 //! versioned [`core::Artifact`] serialization, and sub-millisecond single-row inference (`predict_one`).
 //!
+//! ## Example
+//!
+//! Scale, fit, cross-validate, and predict. Unfitted and fitted models are different
+//! types, so `predict` only exists after `fit`.
+//!
+//! ```
+//! use mlkit::prelude::*;
+//! use ndarray::{Array1, Array2};
+//!
+//! # fn main() -> Result<()> {
+//! let x = Array2::from_shape_fn((40, 2), |(i, j)| ((i * (j + 3)) % 11) as f64);
+//! let y = Array1::from_shape_fn(40, |i| 2.0 * x[(i, 0)] - x[(i, 1)]);
+//!
+//! let pipe = Pipeline::new()
+//!     .step(StandardScaler::new())
+//!     .estimator(RidgeRegression::new().alpha(1e-6));
+//!
+//! // Every fold refits the scaler and the model: no leakage.
+//! let splits = KFold::new(5).shuffle(true).seed(0).split(x.nrows())?;
+//! let cv = cross_val_score(&pipe, &x, &y, &splits, r2_score)?;
+//! assert!(cv.mean > 0.99);
+//!
+//! let fitted = pipe.fit(&x, &y)?;
+//! let predictions = fitted.predict(&x)?;
+//! assert_eq!(predictions.len(), 40);
+//! # Ok(())
+//! # }
+//! ```
+//!
+//! The [user guide](https://leon24k.github.io/mlkit-rs/) covers mixed-type tables,
+//! hyperparameter search, saving artifacts, and serving single records.
+//!
 //! ## Sub-modules
 //! - [`core`] — Traits (`Fit`, `Transform`, `Predict`, `PredictProba`, `PredictOne`), `Table`/`Row`/`Schema`, `Artifact`, `MlError`
-//! - [`preprocessing`] — Scalers, imputers, encoders, feature selectors, element-wise transforms
+//! - [`preprocessing`] — Scalers, imputers, encoders, feature selectors (`SelectKBest`, `RFE`), element-wise transforms
 //! - [`pipeline`] — Static fluent `Pipeline`, enum-backed `NumericPipeline`, mixed-type `ColumnTransformer`
-//! - [`model_selection`] — Splitters (`train_test_split`, `KFold`, `StratifiedKFold`, `GroupKFold`, `TimeSeriesSplit`), metrics, `cross_val_score`, `GridSearchCV`, `RandomizedSearchCV`
-//! - [`ensemble`] — Pure-Rust `RidgeRegression`, `LogisticRegression`, CART trees, parallel `RandomForest`, native `GradientBoosting`
+//! - [`model_selection`] — Splitters, metrics, `cross_val_score`, grid / randomized / successive-halving search,
+//!   nested CV, `RFECV`, permutation importance, `#[derive(ParamSpace)]`
+//! - [`ensemble`] — Pure-Rust `RidgeRegression`, `LogisticRegression`, CART trees, parallel `RandomForest`,
+//!   `GradientBoosting`, and histogram `HistGradientBoosting`
 //! - `adapters` (features `linfa`, `arrow`, `polars`, `perpetual`) — `linfa 0.9` estimators,
 //!   Arrow `RecordBatch` / Polars `DataFrame` ⇄ `Table`, and the `perpetual` GBM
 #![doc(html_logo_url = "https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/logo.png")]
@@ -78,3 +112,8 @@ pub mod prelude {
         PerpetualRegressor,
     };
 }
+
+// Compiles and runs the README's Rust snippets as doctests.
+#[cfg(doctest)]
+#[doc = include_str!("../../../README.md")]
+struct ReadmeDoctests;

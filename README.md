@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/logo.svg" alt="mlkit-rs" width="380">
+  <img src="https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/logo.svg" alt="mlkit-rs" width="380">
 </p>
 
 <p align="center">
@@ -10,6 +10,7 @@
   <a href="https://github.com/Leon24k/mlkit-rs/actions/workflows/ci.yml"><img src="https://github.com/Leon24k/mlkit-rs/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="https://crates.io/crates/mlkit-rs"><img src="https://img.shields.io/crates/v/mlkit-rs.svg" alt="crates.io"></a>
   <a href="https://docs.rs/mlkit-rs"><img src="https://img.shields.io/docsrs/mlkit-rs" alt="docs.rs"></a>
+  <a href="https://leon24k.github.io/mlkit-rs/"><img src="https://img.shields.io/badge/guide-mdBook-8A2BE2.svg" alt="User guide"></a>
   <a href="#stability"><img src="https://img.shields.io/badge/MSRV-1.88-orange.svg" alt="MSRV 1.88"></a>
   <a href="#design"><img src="https://img.shields.io/badge/unsafe-forbidden-brightgreen.svg" alt="unsafe forbidden"></a>
   <a href="#license"><img src="https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue.svg" alt="License: MIT OR Apache-2.0"></a>
@@ -30,7 +31,7 @@ or BLAS in the build.
 - **Runs anywhere Rust does**: Linux, macOS, Windows, and `wasm32-unknown-unknown`.
 
 <p align="center">
-  <img src="assets/demo.gif" alt="Defining a typed search space with derive(ParamSpace), then running the model_selection_tour and tabular_pipeline examples" width="820">
+  <img src="https://raw.githubusercontent.com/Leon24k/mlkit-rs/main/assets/demo.gif" alt="Defining a typed search space with derive(ParamSpace), then running the model_selection_tour and tabular_pipeline examples" width="820">
 </p>
 
 ## Contents
@@ -44,6 +45,7 @@ or BLAS in the build.
 - [Design](#design)
 - [Stability](#stability)
 - [Development](#development)
+- [Contributing](#contributing)
 - [License](#license)
 
 ## Install
@@ -126,13 +128,12 @@ NA,6200,Bandung,gold,1
 }
 ```
 
-The [user guide](book/src/SUMMARY.md) walks through every piece, including
-*Migrating from scikit-learn in a day*. Read it in the browser with:
+Where to go next:
 
-```bash
-cargo install mdbook
-mdbook serve book   # http://localhost:3000
-```
+- **[User guide](https://leon24k.github.io/mlkit-rs/)**: every piece explained, including
+  *Migrating from scikit-learn in a day*.
+- **[API reference](https://docs.rs/mlkit-rs)** on docs.rs.
+- **[Examples](https://github.com/Leon24k/mlkit-rs/tree/main/crates/mlkit/examples)**: runnable end-to-end programs.
 
 ## What's inside
 
@@ -193,7 +194,7 @@ with `n_jobs=-1` where available. Lower is better.
 
 scikit-learn still wins on logistic regression and on large histogram GBM fits
 (about 1.5× faster at 200 000 × 20). Full table, hardware, and method are in
-[BENCHMARKS.md](BENCHMARKS.md).
+[BENCHMARKS.md](https://github.com/Leon24k/mlkit-rs/blob/main/BENCHMARKS.md).
 
 ## Design
 
@@ -207,7 +208,7 @@ scikit-learn still wins on logistic regression and on large histogram GBM fits
 4. **Train in batch, serve per record.** Every built-in transformer and estimator
    has both a batch path and a single-record path, tested to agree.
 
-More detail in [docs/architecture.md](docs/architecture.md).
+More detail in [docs/architecture.md](https://github.com/Leon24k/mlkit-rs/blob/main/docs/architecture.md).
 
 ## Stability
 
@@ -216,7 +217,7 @@ More detail in [docs/architecture.md](docs/architecture.md).
 - Minimum supported Rust version is **1.88**; raising it is a minor-version change.
 - Option and error enums are `#[non_exhaustive]`; match them with a wildcard arm.
 - The `perpetual` feature is experimental and outside these guarantees.
-- Releases are listed in [CHANGELOG.md](CHANGELOG.md).
+- Releases are listed in [CHANGELOG.md](https://github.com/Leon24k/mlkit-rs/blob/main/CHANGELOG.md).
 
 ## Development
 
@@ -232,12 +233,18 @@ Add `--all-features` to cover the Arrow, Polars, and Perpetual adapters. That bu
 is large; CI runs it on Linux, macOS, and Windows, along with an MSRV build, a
 WebAssembly build, a 75 % line-coverage gate, and the user guide.
 
+## Contributing
+
+Bug reports, feature requests, and pull requests are welcome. Start with
+[CONTRIBUTING.md](https://github.com/Leon24k/mlkit-rs/blob/main/CONTRIBUTING.md); report security problems
+privately as described in [SECURITY.md](https://github.com/Leon24k/mlkit-rs/blob/main/SECURITY.md).
+
 ## License
 
 Licensed under either of
 
-- Apache License, Version 2.0 ([LICENSE-APACHE](LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
-- MIT license ([LICENSE-MIT](LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
+- Apache License, Version 2.0 ([LICENSE-APACHE](https://github.com/Leon24k/mlkit-rs/blob/main/LICENSE-APACHE) or <https://www.apache.org/licenses/LICENSE-2.0>)
+- MIT license ([LICENSE-MIT](https://github.com/Leon24k/mlkit-rs/blob/main/LICENSE-MIT) or <https://opensource.org/licenses/MIT>)
 
 at your option. This is the same dual license used by Rust itself and most of the
 crate ecosystem: MIT for simplicity and GPLv2 compatibility, Apache-2.0 for its

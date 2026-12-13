@@ -2,7 +2,8 @@
 
 ```toml
 [dependencies]
-mlkit = "1"
+mlkit = { package = "mlkit-rs", version = "1" }
+ndarray = "0.16"
 # optional integrations:
 # mlkit = { package = "mlkit-rs", version = "1", features = ["arrow", "polars", "linfa"] }
 ```

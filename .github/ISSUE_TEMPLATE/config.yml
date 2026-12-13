@@ -1,0 +1,11 @@
+blank_issues_enabled: true
+contact_links:
+  - name: User guide
+    url: https://leon24k.github.io/mlkit-rs/
+    about: How-to documentation, including migrating from scikit-learn.
+  - name: API reference
+    url: https://docs.rs/mlkit-rs
+    about: Every public type and function.
+  - name: Security problem
+    url: https://github.com/Leon24k/mlkit-rs/security/advisories/new
+    about: Report vulnerabilities privately, not as a public issue.
