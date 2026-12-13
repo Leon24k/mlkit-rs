@@ -42,5 +42,16 @@ pub fn param_error(name: &str, reason: &str) -> mlkit_core::MlError {
     mlkit_core::MlError::invalid_param(name, reason)
 }
 
+/// A field cannot be named `build`: the generated builders already have `build()`.
+///
+/// ```compile_fail
+/// use mlkit_model_selection::ParamSpace;
+///
+/// #[derive(Debug, Clone, ParamSpace)]
+/// #[param_space(crate = "mlkit_model_selection")]
+/// struct Params {
+///     build: usize,
+/// }
+/// ```
 #[cfg(feature = "derive")]
 pub use mlkit_derive::ParamSpace;

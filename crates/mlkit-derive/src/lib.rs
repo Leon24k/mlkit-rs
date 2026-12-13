@@ -11,6 +11,8 @@
 //! on `mlkit-model-selection` directly can override the path with
 //! `#[param_space(crate = "mlkit_model_selection")]`.
 //!
+//! Any field name works except `build`, which is the name of the generated finisher.
+//!
 //! ```ignore
 //! #[derive(Debug, Clone, ParamSpace)]
 //! struct Params { n_estimators: usize, learning_rate: f64 }
@@ -25,7 +27,8 @@
 use proc_macro::TokenStream;
 use proc_macro2::Span;
 use quote::{format_ident, quote};
-use syn::{Data, DeriveInput, Fields, LitStr, Path, parse_macro_input};
+use syn::ext::IdentExt;
+use syn::{Data, DeriveInput, Fields, Ident, LitStr, Path, parse_macro_input};
 
 /// Derive typed hyperparameter grid (`{Name}Grid`) and search space (`{Name}Space`) builders.
 #[proc_macro_derive(ParamSpace, attributes(param_space))]
@@ -80,17 +83,27 @@ fn expand(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
         .iter()
         .map(|f| f.ident.clone().unwrap())
         .collect();
+    // Each field becomes a setter next to the generated `build()` finisher.
+    if let Some(clash) = idents.iter().find(|i| i.unraw() == "build") {
+        return Err(syn::Error::new_spanned(
+            clash,
+            "ParamSpace fields cannot be named `build`: the generated builders already have a `build()` method",
+        ));
+    }
     let tys: Vec<_> = named.named.iter().map(|f| f.ty.clone()).collect();
     let names: Vec<_> = idents
         .iter()
-        .map(|i| LitStr::new(&i.to_string(), Span::call_site()))
+        .map(|i| LitStr::new(&i.unraw().to_string(), Span::call_site()))
         .collect();
+    // Hygienic locals: a user field named `out` or `rng` must not capture them.
+    let out = Ident::new("out", Span::mixed_site());
+    let rng = Ident::new("rng", Span::mixed_site());
     let grid_doc = format!("Cartesian hyperparameter grid builder for [`{name}`].");
     let space_doc = format!("Randomized hyperparameter search space builder for [`{name}`].");
 
     // Nested loops for the cartesian product, innermost field varies fastest.
     let mut body =
-        quote! { out.push(#name { #( #idents: ::core::clone::Clone::clone(#idents) ),* }); };
+        quote! { #out.push(#name { #( #idents: ::core::clone::Clone::clone(#idents) ),* }); };
     for ident in idents.iter().rev() {
         body = quote! { for #ident in &self.#ident { #body } };
     }
@@ -119,9 +132,9 @@ fn expand(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
                         return ::core::result::Result::Err(#krate::param_error(#names, "grid has no candidate values"));
                     }
                 )*
-                let mut out = ::std::vec::Vec::new();
+                let mut #out = ::std::vec::Vec::new();
                 #body
-                ::core::result::Result::Ok(out)
+                ::core::result::Result::Ok(#out)
             }
         }
 
@@ -147,8 +160,8 @@ fn expand(input: &DeriveInput) -> syn::Result<proc_macro2::TokenStream> {
                 #(
                     let #idents = self.#idents.ok_or_else(|| #krate::param_error(#names, "space has no distribution"))?;
                 )*
-                ::core::result::Result::Ok(move |rng: &mut #krate::SearchRng| #name {
-                    #( #idents: #krate::Distribution::sample(&*#idents, rng), )*
+                ::core::result::Result::Ok(move |#rng: &mut #krate::SearchRng| #name {
+                    #( #idents: #krate::Distribution::sample(&*#idents, #rng), )*
                 })
             }
         }

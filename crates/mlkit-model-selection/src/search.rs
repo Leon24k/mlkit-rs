@@ -344,4 +344,45 @@ mod tests {
         }
         assert!(P::space().depth(IntUniform::new(1, 2)).build().is_err());
     }
+
+    // Field names that match the macro's own locals (`out`, `rng`) or need a raw identifier.
+    #[derive(Debug, Clone, PartialEq, ParamSpace)]
+    #[param_space(crate = "crate")]
+    struct Clash {
+        out: usize,
+        rng: usize,
+        r#type: usize,
+    }
+
+    #[test]
+    fn derive_handles_field_names_that_shadow_its_locals() {
+        let grid = Clash::grid()
+            .out([1, 2])
+            .rng([3])
+            .r#type([4])
+            .build()
+            .unwrap();
+        assert_eq!(grid.len(), 2);
+        assert_eq!(
+            grid[1],
+            Clash {
+                out: 2,
+                rng: 3,
+                r#type: 4
+            }
+        );
+        // Missing-field errors name the field without the `r#` prefix.
+        let err = Clash::grid().out([1]).rng([3]).build().unwrap_err();
+        assert!(err.to_string().contains("type") && !err.to_string().contains("r#"));
+
+        let sampler = Clash::space()
+            .out(IntUniform::new(1, 4))
+            .rng(IntUniform::new(5, 9))
+            .r#type(Choice::new([7]))
+            .build()
+            .unwrap();
+        let mut rng = SearchRng::seed_from_u64(0);
+        let c = sampler(&mut rng);
+        assert!((1..=4).contains(&c.out) && (5..=9).contains(&c.rng) && c.r#type == 7);
+    }
 }
